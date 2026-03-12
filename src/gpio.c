@@ -74,3 +74,19 @@ bool gpio_read(GPIO_TypeDef *port, unsigned int pin)
 {
     return (port->IDR & (1<<pin));
 }
+
+void gpio_config_output_af_pushpull(GPIO_TypeDef *port, unsigned int pin, uint8_t af_number){
+    
+    if(pin<8){
+        port->AFR[0]|= (af_number << pin*4);
+    }else{
+        port->AFR[1]|= (af_number << (pin-8)*4);
+    };   
+
+    //config pushpull
+    port->OTYPER &= ~(1 << pin);
+    port->PUPDR &= ~(3<< 2*pin);
+    port->ODR &= ~(1<< pin);
+    //write 10 (alternate function output mode) in MODER14
+    port->MODER = (port->MODER & ~(3 << (pin * 2))) | (2 << (pin * 2));
+}
