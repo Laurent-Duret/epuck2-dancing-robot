@@ -24,4 +24,5 @@ int main(void){
         delay(SystemCoreClock/16); //SystemCoreClock = 16 000 000 us
         gpio_toggle(FRONT_LED);
     }
+    //qsdkuihvqsdiuhqsvbdljqhdsvqdslijbqdsdlsqhjbqsdkjbdsqijqbsdp 
 }

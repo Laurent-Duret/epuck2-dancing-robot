@@ -63,4 +63,3 @@ int main(void)
         timer4_set_duty_cycle(get_selector() / (float)MAX_VALUE_SELECTOR);
     }
 }
-
