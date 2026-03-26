@@ -78,7 +78,7 @@ git switch --track reference/TP5_Exercise
 >    - Use the following command to launch the script:
 >    ```shell
 >    # Replace "SerialMonitorDevice" by your e-puck2 SerialMonitor device name
->    python plotImage.py SerialMonitorDevice
+>    python plotFFT.py SerialMonitorDevice
 >    ```
 >- You can observe two peaks
 >   - What are they representing ?
