@@ -29,7 +29,7 @@
 *   Complete the right GPIO port and pin to be able to control the motors
 */
 #define MOTOR_RIGHT_A	GPIOE, 13
-#define MOTOR_RIGHT_B
+#define MOTOR_RIGHT_B   
 #define MOTOR_RIGHT_C
 #define MOTOR_RIGHT_D
 
