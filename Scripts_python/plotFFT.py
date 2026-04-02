@@ -3,8 +3,11 @@ import matplotlib
 # matplotlib.use('TkAgg')
 import matplotlib.pyplot as plt
 from matplotlib.widgets import Slider, Button, RadioButtons
-import serial
-import struct
+try:
+    import serial
+except ModuleNotFoundError:
+    print("pyserial module is not installed")
+    exit(-1)import struct
 import sys
 import signal
 import time
