@@ -2,17 +2,33 @@
 
 ## 1) Descprition du projet
 
-**Utilisation obligatoire :** 
+**Utilisations obligatoires :** 
 - les deux moteurs pas-à-pas
 - un des capteurs de distance
 - un capteur parmi : caméra, micro, l'IMU
 
 idée générale : piloter le robot avec le son. 
-Deux possibilités : avec l'intensité => détection de la source du bruit, et avancer vers celle-ci
-avec la fréquence => plusieurs sources sonores de différentes fréquences, le robot avance vers un son d'une certaines fréquence.
+Deux possibilités : 
+avec l'intensité => détection de la source du bruit, et avancer vers celle-ci
+avec la fréquence => plusieurs sources sonores de différentes fréquences, le robot avance vers un son d'une certaine fréquence.
 
-## 2) Architecture du code
- 
+### Algorithme de détection de la direction de la source sonore :
+En utilisant les 4 micros en parallèle, on peut trouver la provenance du son : 
+Séparation Nord Sud Est Ouest, en fonction de qui reçoit le son en premier on peut trouver la direction
+
+### Capture et traitement du son
+
+### Détection distance
+à voir comment ça fonctionne
+
+## 2) Architecture du code / gestion des tâches (RTOS)
+4 tâches en parallèle : 
+- Acquisition traitement du son : FFT, récupération fréquence ==> donne le go à la tâche du moteur
+- Moteur : check le sémaphore donné par l'acquisition ==> se met en mouvement si le go est donné
+- Détecteur de distance : (IR détecteurs U101 et / ou U108) on sait pas trop, mais à priori toutes les X ms acquisition et comparaison (treshold) avec la distance de sécurité ==> donne le go au régulateur PI
+- Régulateur PI : si obstacle détecté, faire du sur-place
+
+
 *italique*
 
 [Un lien](https://example.com)
