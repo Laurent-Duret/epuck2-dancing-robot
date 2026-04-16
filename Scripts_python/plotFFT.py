@@ -7,7 +7,8 @@ try:
     import serial
 except ModuleNotFoundError:
     print("pyserial module is not installed")
-    exit(-1)import struct
+    exit(-1)
+import struct
 import sys
 import signal
 import time
