@@ -25,8 +25,10 @@ Séparation Nord Sud Est Ouest, en fonction de qui reçoit le son en premier on 
 4 tâches en parallèle : 
 - Acquisition traitement du son : FFT, récupération fréquence ==> donne le go à la tâche du moteur
 - Moteur : check le sémaphore donné par l'acquisition ==> se met en mouvement si le go est donné
-- Détecteur de distance : (IR détecteurs U101 et / ou U108) on sait pas trop, mais à priori toutes les X ms acquisition et comparaison (treshold) avec la distance de sécurité ==> donne le go au régulateur PI
+- Détecteur de distance : nom du module du Time Of Flight VL53 (3 fonctions : start, stop, get_dist) mais à priori toutes les X ms acquisition et comparaison (treshold) avec la distance de sécurité ==> donne le go au régulateur PI
 - Régulateur PI : si obstacle détecté, faire du sur-place
+
+Utiliser une FSN => état "écouter", état "avancer", ... 
 
 
 *italique*
