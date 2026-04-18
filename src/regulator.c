@@ -6,14 +6,7 @@
 #include "detecteur.h"
 #include "regulator.h"
 
-
-#define GOAL_DISTANCE_MM        100.0f
-#define ERROR_THRESHOLD_MM      5.0f
-#define KP                      2.0f
-#define KI                      0.05f
-#define MAX_MOTOR_SPEED         300
-#define MAX_SUM_ERROR           (MAX_MOTOR_SPEED / KI)
-
+#define MAX_SUM_ERROR (MOTOR_SPEED_LIMIT / KI)
 static bool enabled_regulator = false;
 
 static int16_t pi_regulator(float distance_mm, float goal_mm) {
@@ -41,10 +34,10 @@ static int16_t pi_regulator(float distance_mm, float goal_mm) {
 
 
     // saturation
-    if (speed > MAX_MOTOR_SPEED) {
-        speed = MAX_MOTOR_SPEED;
-    } else if (speed < -MAX_MOTOR_SPEED) {
-        speed = -MAX_MOTOR_SPEED;
+    if (speed > MOTOR_SPEED_LIMIT) {
+        speed = MOTOR_SPEED_LIMIT;
+    } else if (speed < -MOTOR_SPEED_LIMIT) {
+        speed = -MOTOR_SPEED_LIMIT;
     }
 
     return (int16_t)speed;
