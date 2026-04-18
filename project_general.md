@@ -13,13 +13,41 @@ avec l'intensité => détection de la source du bruit, et avancer vers celle-ci
 avec la fréquence => plusieurs sources sonores de différentes fréquences, le robot avance vers un son d'une certaine fréquence.
 
 ### Algorithme de détection de la direction de la source sonore :
-En utilisant les 4 micros en parallèle, on peut trouver la provenance du son : 
-Séparation Nord Sud Est Ouest, en fonction de qui reçoit le son en premier on peut trouver la direction
+En utilisant les 3 micros en parallèle, on peut trouver la provenance du son : 
+<img width="486" height="634" alt="image" src="https://github.com/user-attachments/assets/b2310c01-5f89-4f97-9e0f-a3c93871c2de" />
+<img width="1227" height="654" alt="image" src="https://github.com/user-attachments/assets/5dfc4cfb-0f99-42a7-bf0b-dae808c20e04" />
+
+
+### Localisation sonore par corrélation
+
+#### Idée :
+Un même son arrive sur deux micros avec un léger décalage temporel ( \Delta t ).
+Les signaux sont donc similaires, mais **décalés dans le temps**.
+On “glisse” un signal sur l’autre jusqu’à ce qu’ils se superposent le mieux.
+
+#### Principe :
+On utilise la **corrélation croisée** pour trouver ce décalage :
+
+$R(\tau) = \sum_n x_1[n] \cdot x_2[n+\tau]$
+
+On teste plusieurs décalages $\tau$
+Celui qui maximise $R(\tau)$ donne le meilleur alignement
+
+####  Résultat :
+
+$\Delta t = \frac{\tau_{\text{max}}}{F_s}$
+
+* $F_s$ : fréquence d’échantillonnage
+
+
+* Marche avec voix, bruit, sons complexes
+* Donne le décalage temporel → permet de calculer la direction du son
 
 ### Capture et traitement du son
 
 ### Détection distance
 à voir comment ça fonctionne
+
 
 ## 2) Architecture du code / gestion des tâches (RTOS)
 4 tâches en parallèle : 
