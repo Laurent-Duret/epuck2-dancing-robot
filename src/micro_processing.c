@@ -9,12 +9,6 @@
 #include "main.h"
 #include "micro_processing.h"
 
-//all usefull microphones data buffers
-static float micLeft_data[NB_SAMPLES_10MS];
-static float micRight_data[NB_SAMPLES_10MS];
-static float micFront_data[NB_SAMPLES_10MS];
-static float micBack_data[NB_SAMPLES_10MS];
-
 //tout les buffers pour stocker les données des micros pertinents A METTRE EN FLOAT ? COMME TP5 SOLUTION AU DESSUS ?
 static int16_t right[NB_SAMPLES_10MS];
 static int16_t left[NB_SAMPLES_10MS];
