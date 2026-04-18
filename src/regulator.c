@@ -52,7 +52,8 @@ static THD_FUNCTION(RegulatorThd, arg) {
             right_motor_set_speed(speed);
             left_motor_set_speed(speed);
 
-            chprintf((BaseSequentialStream*)&SD3, "dist=%d mm, speed=%d\r\n",dist, speed);
+            chprintf((BaseSequentialStream*)&SD3, "dist=%d mm, speed=%d\r\n",dist);
+            chprintf((BaseSequentialStream*)&SD3, "dist=%d mm, speed=%d\r\n",speed);
         } else {
             right_motor_set_speed(0);
             left_motor_set_speed(0);
