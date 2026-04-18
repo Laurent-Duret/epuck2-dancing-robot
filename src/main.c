@@ -12,6 +12,7 @@
 #include "main.h"
 
 #include "detecteur.h"
+#include "regulator.h"
 
 static void serial_start(void){
     static SerialConfig ser_cfg = {
@@ -40,6 +41,8 @@ int main(void){
     motors_init();
 
     detecteur_start(); 
+    regulator_start();
+    set_enabled_regulator(true);
 
     while(true){
         chThdSleepMilliseconds(1000);

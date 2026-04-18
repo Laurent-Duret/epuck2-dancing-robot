@@ -25,20 +25,14 @@ static THD_FUNCTION(DetecteurThd, arg) {
 
         if ((dist > 0) && (dist < DIST_THRESHOLD_MM)) {
             set_led(LED1, 1);
-            left_motor_set_speed(0);
-            right_motor_set_speed(0);
         } else {
             set_led(LED1, 0);
-            left_motor_set_speed(MOTOR_SPEED);
-            right_motor_set_speed(MOTOR_SPEED);
         }
 
         chThdSleepMilliseconds(100);
     }
 
     set_led(LED1, 0);
-    left_motor_set_speed(0);
-    right_motor_set_speed(0);
 }
 
 void detecteur_start(void) {
@@ -61,8 +55,6 @@ void detecteur_stop(void) {
     detecteurThd = NULL;
 
     set_led(LED1, 0);
-    left_motor_set_speed(0);
-    right_motor_set_speed(0);
     VL53L0X_stop();
 }
 
