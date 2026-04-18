@@ -7,15 +7,22 @@
 #include <usbcfg.h>
 #include <chprintf.h>
 #include <motors.h>
-#include <audio/microphone.h>
 #include <arm_math.h>
 
 #include "main.h"
-#include "audio_processing.h"
-#include "fft.h"
-#include "communications.h"
 
+#include "detecteur.h"
 
+static void serial_start(void){
+    static SerialConfig ser_cfg = {
+        115200,
+        0,
+        0,
+        0,
+    };
+
+    sdStart(&SD3, &ser_cfg);
+}
 
 
 int main(void){
@@ -32,8 +39,10 @@ int main(void){
     //inits the motors
     motors_init();
 
+    detecteur_start(); 
+
     while(true){
-        chThdSleepMilliseconds(100);
+        chThdSleepMilliseconds(1000);
     }
 
 }
