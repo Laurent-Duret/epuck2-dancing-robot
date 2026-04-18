@@ -10,20 +10,35 @@
 #define GOAL_DISTANCE_MM        100.0f
 #define ERROR_THRESHOLD_MM      5.0f
 #define KP                      2.0f
+#define KI                      0.05f
 #define MAX_MOTOR_SPEED         300
+#define MAX_SUM_ERROR           (MAX_MOTOR_SPEED / KI)
 
 static bool enabled_regulator = false;
 
-static int16_t p_regulator(float distance_mm, float goal_mm) {
+static int16_t pi_regulator(float distance_mm, float goal_mm) {
     float error = distance_mm - goal_mm;
     float speed = 0.0f;
+    static float sum_error = 0.0f;
 
-    // zone morte pour éviter de bouger tout le temps
+
+    
     if (fabsf(error) < ERROR_THRESHOLD_MM) {
         return 0;
     }
 
-    speed = KP * error;
+
+    sum_error += error;
+
+    // anti-windup
+    if (sum_error > MAX_SUM_ERROR) {
+        sum_error = MAX_SUM_ERROR;
+    } else if (sum_error < -MAX_SUM_ERROR) {
+        sum_error = -MAX_SUM_ERROR;
+    }
+
+    speed = KP * error + KI * sum_error;
+
 
     // saturation
     if (speed > MAX_MOTOR_SPEED) {
@@ -51,7 +66,7 @@ static THD_FUNCTION(RegulatorThd, arg) {
         dist = detecteur_get_distance_mm();
 
         if (enabled_regulator && dist > 0) {
-            speed = p_regulator((float)dist, GOAL_DISTANCE_MM);
+            speed = pi_regulator((float)dist, GOAL_DISTANCE_MM);
 
             right_motor_set_speed(speed);
             left_motor_set_speed(speed);
