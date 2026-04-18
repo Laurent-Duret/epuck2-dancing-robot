@@ -14,7 +14,7 @@
 #include "audio_processing.h"
 #include "fft.h"
 #include "communications.h"
-
+#include "micro_processing.h"
 
 static void serial_start(void){
 	static SerialConfig ser_cfg = {
@@ -40,7 +40,8 @@ int main(void){
     usb_start();
     //inits the motors
     motors_init();
-    
+    //starts all mics, micro_data is the callback function when 10ms of data is captured.
+    mic_start(micro_data);
     while(true){
         chThdSleepMilliseconds(1000);
     }
