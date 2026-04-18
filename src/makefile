@@ -11,6 +11,7 @@ GLOBAL_PATH = ../e-puck2_main-processor
 #Source files to include
 CSRC += ./main.c \
 		./detecteur.c \
+		./regulator.c \
 		./communications.c \
 		./fft.c \
 
