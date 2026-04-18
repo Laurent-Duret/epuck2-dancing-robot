@@ -1,8 +1,9 @@
 #include <ch.h>
 #include <hal.h>
+#include <chprintf.h>
 
 #include "detecteur.h"
-#include "VL53L0X.h"
+#include <sensors/VL53L0X/VL53L0X.h>
 #include "leds.h"
 
 
@@ -18,6 +19,7 @@ static THD_FUNCTION(DetecteurThd, arg) {
 
     while (chThdShouldTerminateX() == false) {
         uint16_t dist = VL53L0X_get_dist_mm();
+         chprintf((BaseSequentialStream*)&SD3, "dist = %d mm\r\n", dist);
 
         if ((dist > 0) && (dist < DIST_THRESHOLD_MM)) {
             set_led(LED1, 1);
@@ -57,3 +59,4 @@ void detecteur_stop(void) {
     set_led(LED1, 0);
     VL53L0X_stop();
 }
+
