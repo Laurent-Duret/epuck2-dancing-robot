@@ -41,8 +41,8 @@ int main(void){
     motors_init();
 
     detecteur_start(); 
-    regulator_start();
     set_enabled_regulator(true);
+    regulator_start();
 
     while(true){
         chThdSleepMilliseconds(1000);

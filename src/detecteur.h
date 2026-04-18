@@ -3,7 +3,7 @@
 
 void detecteur_start(void);
 void detecteur_stop(void);
-__uint16_t detecteur_get_distance_mm(void);
+uint16_t detecteur_get_distance_mm(void);
 
 
 

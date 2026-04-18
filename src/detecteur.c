@@ -3,15 +3,14 @@
 #include <chprintf.h>
 
 #include "detecteur.h"
-#include "motors.h"
 #include <sensors/VL53L0X/VL53L0X.h>
 #include "leds.h"
 
 
 #define DIST_THRESHOLD_MM 100
-#define MOTOR_SPEED 200
 
 
+static uint16_t dist = 0;
 static thread_t *detecteurThd = NULL;
 static THD_WORKING_AREA(waDetecteurThd, 256);
 
@@ -20,7 +19,7 @@ static THD_FUNCTION(DetecteurThd, arg) {
     chRegSetThreadName("Detecteur");
 
     while (chThdShouldTerminateX() == false) {
-        uint16_t dist = VL53L0X_get_dist_mm();
+        dist = VL53L0X_get_dist_mm();
         chprintf((BaseSequentialStream*)&SD3, "dist = %d mm\r\n", dist);
 
         if ((dist > 0) && (dist < DIST_THRESHOLD_MM)) {
@@ -57,4 +56,9 @@ void detecteur_stop(void) {
     set_led(LED1, 0);
     VL53L0X_stop();
 }
+
+uint16_t detecteur_get_distance_mm(void){
+    return dist;
+}
+
 

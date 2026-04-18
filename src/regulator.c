@@ -1,7 +1,11 @@
+#include <ch.h>
+#include <hal.h>
 #include <math.h>
-#include "regulator.h"
+#include <chprintf.h>
+#include <motors.h>
 #include "detecteur.h"
-#include "motors.h"
+#include "regulator.h"
+
 
 #define GOAL_DISTANCE_MM        100.0f
 #define ERROR_THRESHOLD_MM      5.0f
@@ -52,8 +56,7 @@ static THD_FUNCTION(RegulatorThd, arg) {
             right_motor_set_speed(speed);
             left_motor_set_speed(speed);
 
-            chprintf((BaseSequentialStream*)&SD3, "dist=%d mm, speed=%d\r\n",dist);
-            chprintf((BaseSequentialStream*)&SD3, "dist=%d mm, speed=%d\r\n",speed);
+            chprintf((BaseSequentialStream*)&SD3, "dist=%d mm, speed=%d\r\n",dist, speed);
         } else {
             right_motor_set_speed(0);
             left_motor_set_speed(0);
