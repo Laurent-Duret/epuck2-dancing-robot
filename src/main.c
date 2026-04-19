@@ -14,6 +14,7 @@
 #include "detecteur.h"
 #include "regulator.h"
 #include "rotation.h"
+#include "Semaphore_and_mutex.h"
 
 static void serial_start(void){
     static SerialConfig ser_cfg = {

@@ -5,6 +5,7 @@
 #include <motors.h>
 #include "detecteur.h"
 #include "regulator.h"
+#include "Semaphore_and_mutex.h"
 
 #define MAX_SUM_ERROR (MOTOR_SPEED_LIMIT / KI)
 static bool enabled_regulator = false;
@@ -60,9 +61,10 @@ static THD_FUNCTION(RegulatorThd, arg) {
 
         if (enabled_regulator && dist > 0) {
             speed = pi_regulator((float)dist, GOAL_DISTANCE_MM);
-
+            chMtxLock(&motors_mutex);
             right_motor_set_speed(speed);
             left_motor_set_speed(speed);
+            chMtxUnlock(&motors_mutex);
         }
 
         chThdSleepUntilWindowed(time, time + MS2ST(100));

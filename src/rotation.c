@@ -6,6 +6,7 @@
 #include <motors.h>
 #include "rotation.h"
 #include "regulator.h"
+#include "Semaphore_and_mutex.h"
 
 
 
@@ -18,8 +19,6 @@ static void rotate_robot(int16_t angle_deg){
         return;
     }
 
-    // on désactive le régulateur pendant la rotation
-    set_enabled_regulator(false);
 
     int32_t left_start  = left_motor_get_pos();
     int32_t right_start = right_motor_get_pos();
@@ -56,9 +55,6 @@ static void rotate_robot(int16_t angle_deg){
     chThdSleepMilliseconds(200);
 
     target_angle_deg = 0;
-
-    // on réactive le régulateur
-    set_enabled_regulator(true);
 }
 
 static THD_FUNCTION(RotationThd, arg){
@@ -66,13 +62,16 @@ static THD_FUNCTION(RotationThd, arg){
     chRegSetThreadName("Rotation");
 
     while(true){
+        chBSemWait(&rotation_sem);
         int16_t angle = target_angle_deg;
 
         if(angle != 0){
+            chMtxLock(&motors_mutex);
             rotate_robot(angle);
+            chMtxUnlock(&motors_mutex);
         }
 
-        chThdSleepMilliseconds(20);
+        
     }
 }
 
@@ -94,6 +93,7 @@ static THD_FUNCTION(RotationRxThd, arg){
                 int angle = atoi(rx_buf);
                 rotation_set_target_angle_deg((int16_t)angle);
                 idx = 0;
+                chBSemSignal(&rotation_sem);
             }
         }
         else{
@@ -108,7 +108,7 @@ static THD_FUNCTION(RotationRxThd, arg){
 
 
 void rotation_start(void){
-    chThdCreateStatic(waRotationThd, sizeof(waRotationThd), NORMALPRIO, RotationThd, NULL);
+    chThdCreateStatic(waRotationThd, sizeof(waRotationThd), NORMALPRIO+1, RotationThd, NULL);
 
     chThdCreateStatic(waRotationRxThd, sizeof(waRotationRxThd), NORMALPRIO, RotationRxThd, NULL);
 }
