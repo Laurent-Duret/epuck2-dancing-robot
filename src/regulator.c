@@ -63,11 +63,6 @@ static THD_FUNCTION(RegulatorThd, arg) {
 
             right_motor_set_speed(speed);
             left_motor_set_speed(speed);
-
-            chprintf((BaseSequentialStream*)&SD3, "dist=%d mm, speed=%d\r\n",dist, speed);
-        } else {
-            right_motor_set_speed(0);
-            left_motor_set_speed(0);
         }
 
         chThdSleepUntilWindowed(time, time + MS2ST(100));

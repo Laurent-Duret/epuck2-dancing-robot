@@ -12,6 +12,7 @@ GLOBAL_PATH = ../e-puck2_main-processor
 CSRC += ./main.c \
 		./detecteur.c \
 		./regulator.c \
+		./rotation.c \
 		./communications.c \
 		./fft.c \
 

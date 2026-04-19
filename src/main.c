@@ -13,6 +13,7 @@
 
 #include "detecteur.h"
 #include "regulator.h"
+#include "rotation.h"
 
 static void serial_start(void){
     static SerialConfig ser_cfg = {
@@ -43,6 +44,7 @@ int main(void){
     detecteur_start(); 
     set_enabled_regulator(true);
     regulator_start();
+    rotation_start();
 
     while(true){
         chThdSleepMilliseconds(1000);
