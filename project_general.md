@@ -61,6 +61,44 @@ Donc, avec $F_e = 16kHz$, on obtient, en nombre de sample maximum de différence
 
 Utiliser une FSN => état "écouter", état "avancer", ... 
 
+### FSN ###
+Définir une thread FSN, avec 2 états : IDLE, LOCALISATION
+  communique aux autres threads l'info de l'état courant, via un TOPIC. La FSM peut tourner à une fréquence très faible
+typedef enum {
+    STATE_IDLE,
+    STATE_SEARCH,
+    STATE_MOVE,
+    STATE_AVOID,
+    STATE_STOP
+} State;
+
+while (1) {
+    switch (current_state) {
+        case SLEEP:
+            // code état idle
+            if (audio_amplitude() > TRESHOLD) {
+                current_state = STATE_SEARCH;
+            }
+            break;
+        case SEARCH_DIRECTION:
+        if (audio_amplitude() < TRESHOLD) {
+                current_state = SLEEP;
+            } 
+            // chercher cible
+            if (FINI DE TOURNER) {
+                current_state = STATE_MOVE;
+            }
+            
+            break;
+        case MOVE:
+            // avancer
+             if (audio_amplitude() < TRESHOLD) {
+                current_state = SLEEP;
+            } 
+            break;
+    }
+}
+UTILISER TOPIC !!
 
 *italique*
 
