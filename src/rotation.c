@@ -11,6 +11,7 @@
 
 
 static volatile int16_t target_angle_deg = 0;
+static bool enabled_rotation = false;
 static THD_WORKING_AREA(waRotationThd, 256);
 static THD_WORKING_AREA(waRotationRxThd, 256);
 
@@ -65,7 +66,7 @@ static THD_FUNCTION(RotationThd, arg){
         chBSemWait(&rotation_sem);
         int16_t angle = target_angle_deg;
 
-        if(angle != 0){
+        if((angle != 0.) && (enabled_rotation)  ){
             chMtxLock(&motors_mutex);
             rotate_robot(angle);
             chMtxUnlock(&motors_mutex);
@@ -123,6 +124,56 @@ void rotation_set_target_angle_deg(int16_t angle_deg){
 int16_t rotation_get_target_angle_deg(void){
     return target_angle_deg;
 }
+
+
+
+void enable_rotation(bool enable){
+    if(enable){
+        enabled_rotation = true;
+    }
+    else{
+        enabled_rotation = false;
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 

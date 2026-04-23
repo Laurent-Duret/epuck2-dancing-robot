@@ -7,7 +7,7 @@
 #include "regulator.h"
 #include "Semaphore_and_mutex.h"
 
-#define MAX_SUM_ERROR (MOTOR_SPEED_LIMIT / KI)
+
 static bool enabled_regulator = false;
 
 static int16_t pi_regulator(float distance_mm, float goal_mm) {
@@ -75,13 +75,21 @@ void regulator_start(void){
     chThdCreateStatic(waRegulatorThd, sizeof(waRegulatorThd), NORMALPRIO, RegulatorThd, NULL);
 }
 
-void set_enabled_regulator(bool enable) {
-    enabled_regulator = enable;
+void enable_regulator(bool enable) {
+    if(enable){
+        enabled_regulator = true;
+    }
+    else{
+        enabled_regulator = false;
+    }
 }
 
-void toggle_enabled_regulator(void) {
-    enabled_regulator = !enabled_regulator;
-}
+
+
+
+
+
+
 
 
 
