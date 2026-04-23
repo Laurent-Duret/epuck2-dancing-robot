@@ -8,9 +8,9 @@
 #include <hal.h>
 #include <memory_protection.h>
 #include <arm_math.h>
+#include <motors.h>
 
 #define TRESHOLD 1000 //AMPLITUDE à DETERMINER !!!
-
 typedef enum {
     SLEEP,
     SEARCH_DIRECTION,
