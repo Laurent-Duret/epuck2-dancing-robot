@@ -25,8 +25,12 @@ static void serial_start(void){
 	};
 
 	sdStart(&SD3, &ser_cfg); // UART3.
+} 
+//vérifie si l'angle recalculé est similaire à l'ancien angle, avec une intervalle [-1,1] deg
+bool similar_angle(int16_t new_angle, int16_t old_angle){
+    bool 
+    return()
 }
-
 
 int main(void){
 
@@ -42,6 +46,35 @@ int main(void){
     motors_init();
     
     while(true){
+    switch (current_state) {
+        case SLEEP:
+            // code état idle
+            if (audio_amplitude() > TRESHOLD) {
+                current_state = SEARCH_DIRECTION;
+            }
+            break;
+        case SEARCH_DIRECTION:
+            if (audio_amplitude() < TRESHOLD) {
+                current_state = SLEEP;
+            } 
+            // chercher cible
+            if (has_turned()) {
+                current_state = MOVE;
+            }
+            
+            break;
+        case MOVE:
+            // avancer
+            if (audio_amplitude() < TRESHOLD) {
+                current_state = SLEEP;
+            } 
+            chThdSleepMilliseconds(100);
+            if(similar_angle(rotation_get_target_angle(), rotation_get_target_angle_old())){
+                 current_state = SEARCH_DIRECTION;
+            }
+            
+            break;
+    }    
         chThdSleepMilliseconds(1000);
     }
 

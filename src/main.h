@@ -1,25 +1,13 @@
 #ifndef MAIN_H
 #define MAIN_H
+#define TRESHOLD 1000 //AMPLITUDE à DETERMINER !
 
-#ifdef __cplusplus
-extern "C" {
-#endif
-
-/* The following includes and declarations are necessary as this main overrides the main of the library,
- and some files in the library require these includes/declarations to be in the main.h. */
-
-#include <camera/dcmi_camera.h>
-#include <msgbus/messagebus.h>
-#include <parameter/parameter.h>
-
-
-/** Robot wide IPC bus. */
-extern messagebus_t bus;
-
-extern parameter_namespace_t parameter_root;
-
-#ifdef __cplusplus
-}
-#endif
-
+typedef enum {
+    SLEEP,
+    SEARCH_DIRECTION,
+    MOVE,
+    //DANCE
+} State;
+bool similar_angle(int16_t new_angle, int16_t old_angle);
+State current_state;
 #endif
