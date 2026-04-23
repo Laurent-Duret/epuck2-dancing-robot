@@ -1,14 +1,3 @@
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
-#include <ch.h>
-#include <hal.h>
-#include <memory_protection.h>
-#include <usbcfg.h>
-#include <chprintf.h>
-#include <motors.h>
-#include <audio/microphone.h>
-#include <arm_math.h>
 
 #include "main.h"
 #include "audio_processing.h"
@@ -28,8 +17,11 @@ static void serial_start(void){
 } 
 //vérifie si l'angle recalculé est similaire à l'ancien angle, avec une intervalle [-1,1] deg
 bool similar_angle(int16_t new_angle, int16_t old_angle){
-    bool 
-    return()
+    bool similar = false;
+    if (abs(new_angle - old_angle) < PI/180){
+        similar = true;
+    }
+    return(similar);
 }
 
 int main(void){
@@ -69,10 +61,10 @@ int main(void){
                 current_state = SLEEP;
             } 
             chThdSleepMilliseconds(100);
-            if(similar_angle(rotation_get_target_angle(), rotation_get_target_angle_old())){
+            if(!similar_angle(rotation_get_target_angle(), rotation_get_target_angle_old())){
                  current_state = SEARCH_DIRECTION;
             }
-            
+
             break;
     }    
         chThdSleepMilliseconds(1000);
