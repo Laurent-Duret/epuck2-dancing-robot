@@ -43,6 +43,9 @@ $\Delta t = \frac{\tau_{\text{max}}}{F_s}$
 * Marche avec voix, bruit, sons complexes
 * Donne le décalage temporel → permet de calculer la direction du son
 
+**Question centrale** : comme les micros sont espacés de 60mm, on a $\Delta_t_max = 0.178 ms$.
+Donc, avec $F_e = 16kHz$, on obtient, en nombre de sample maximum de différence : $N_max = \Delta_t_max * F_e = 2.85* samples de différence au maximum.
+**C'est très insuffisant** => 2 solutions : faire de l'interpolation pour augmenter le nombre de sample (limité), ou **augmenter la fréquence d'échantillonage**. Possible ? trop coûteux en calcul ?
 ### Capture et traitement du son
 
 ### Détection distance
