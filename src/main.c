@@ -43,7 +43,8 @@ int main(void){
     motors_init();
 
     detecteur_start(); 
-    set_enabled_regulator(true);
+    set_enabled_regulator(STOP);
+    set_enabled_rotation(STOP);
     regulator_start();
     rotation_start();
 
