@@ -14,6 +14,7 @@ CSRC += ./main.c \
 		./regulator.c \
 		./rotation.c \
 		./Semaphore_and_mutex.c \
+		./fsm.c \
 		./communications.c \
 		./fft.c \
 

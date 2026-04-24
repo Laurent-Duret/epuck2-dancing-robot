@@ -11,7 +11,8 @@
 
 
 static volatile int16_t target_angle_deg = 0;
-static bool enabled_rotation = false;
+static volatile bool sound_detected = false;
+
 static THD_WORKING_AREA(waRotationThd, 256);
 static THD_WORKING_AREA(waRotationRxThd, 256);
 
@@ -58,6 +59,58 @@ static void rotate_robot(int16_t angle_deg){
     target_angle_deg = 0;
 }
 
+static int16_t pi_angle_regulator(float angle_error_deg){
+    static float sum_error = 0.0f;
+    float turn = 0.0f;
+    
+    if (fabsf(angle_error_deg) < ANGLE_DIFF_LIMIT) {
+         sum_error = 0.0f;
+         return 0;
+    }
+
+    sum_error += angle_error_deg;
+
+    // anti-windup
+    if (sum_error > MAX_SUM_ANGLE_ERROR) {
+        sum_error = MAX_SUM_ANGLE_ERROR;
+    } else if (sum_error < -MAX_SUM_ANGLE_ERROR) {
+        sum_error = -MAX_SUM_ANGLE_ERROR;
+    }
+
+    turn = KP_ANGLE * angle_error_deg + KI_ANGLE * sum_error;
+
+     // saturation
+    if (turn > MAX_TURN_SPEED) {
+        turn = MAX_TURN_SPEED;
+    } else if (turn < -MAX_TURN_SPEED) {
+        turn = -MAX_TURN_SPEED;
+    }
+
+    return (int16_t)turn;
+}
+
+
+static int16_t clamp_motor_speed(int16_t speed) {
+    if (speed > MOTOR_SPEED_LIMIT) {
+        return MOTOR_SPEED_LIMIT;
+    } else if (speed < -MOTOR_SPEED_LIMIT) {
+        return -MOTOR_SPEED_LIMIT;
+    }
+    return speed;
+}
+
+void rotation_and_tracking(int16_t base_speed) {
+    int16_t angle_error = target_angle_deg;
+    int16_t turn = pi_angle_regulator((float)angle_error);
+
+    int16_t left_speed  = clamp_motor_speed(base_speed - turn);
+    int16_t right_speed = clamp_motor_speed(base_speed + turn);
+
+    left_motor_set_speed(left_speed);
+    right_motor_set_speed(right_speed);
+}
+
+
 static THD_FUNCTION(RotationThd, arg){
     (void)arg;
     chRegSetThreadName("Rotation");
@@ -66,7 +119,7 @@ static THD_FUNCTION(RotationThd, arg){
         chBSemWait(&rotation_sem);
         int16_t angle = target_angle_deg;
 
-        if((angle != 0.) && (enabled_rotation)  ){
+        if(angle != 0. ){
             chMtxLock(&motors_mutex);
             rotate_robot(angle);
             chMtxUnlock(&motors_mutex);
@@ -91,10 +144,17 @@ static THD_FUNCTION(RotationRxThd, arg){
         if(c == '\r' || c == '\n'){
             if(idx > 0){
                 rx_buf[idx] = '\0';
-                int angle = atoi(rx_buf);
-                rotation_set_target_angle_deg((int16_t)angle);
+
+                if(rx_buf[0] == 'A'){
+                    int angle = atoi(&rx_buf[1]);
+                    rotation_set_target_angle_deg((int16_t)angle);
+                }
+                else if(rx_buf[0] == 'S'){
+                    int sound = atoi(&rx_buf[1]);
+                    rotation_set_sound_detected(sound != 0);
+                }
+
                 idx = 0;
-                chBSemSignal(&rotation_sem);
             }
         }
         else{
@@ -104,8 +164,6 @@ static THD_FUNCTION(RotationRxThd, arg){
         }
     }
 }
-
-
 
 
 void rotation_start(void){
@@ -126,15 +184,15 @@ int16_t rotation_get_target_angle_deg(void){
 }
 
 
-
-void enable_rotation(bool enable){
-    if(enable){
-        enabled_rotation = true;
-    }
-    else{
-        enabled_rotation = false;
-    }
+void rotation_set_sound_detected(bool detected){
+    sound_detected = detected;
 }
+
+bool rotation_get_sound_detected(void){
+    return sound_detected;
+}
+
+
 
 
 

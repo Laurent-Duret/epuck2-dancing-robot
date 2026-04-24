@@ -15,6 +15,7 @@
 #include "regulator.h"
 #include "rotation.h"
 #include "Semaphore_and_mutex.h"
+#include "fsm.h"
 
 static void serial_start(void){
     static SerialConfig ser_cfg = {
@@ -42,11 +43,10 @@ int main(void){
     //inits the motors
     motors_init();
 
-    detecteur_start(); 
-    set_enabled_regulator(STOP);
-    set_enabled_rotation(STOP);
+    detecteur_start();
     regulator_start();
     rotation_start();
+    fsm_start();
 
     while(true){
         chThdSleepMilliseconds(1000);

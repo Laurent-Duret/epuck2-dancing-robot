@@ -5,7 +5,8 @@
 
 
 //semaphore
-BSEMAPHORE_DECL(rotation_sem, TRUE);
+BSEMAPHORE_DECL(rotation_sem, TRUE); //angle tapé en brut (fait rotation)
+
 
 //mutex
 MUTEX_DECL(motors_mutex);

@@ -6,6 +6,7 @@
 #include "detecteur.h"
 #include "regulator.h"
 #include "Semaphore_and_mutex.h"
+#include "fsm.h"
 
 
 static bool enabled_regulator = false;
@@ -59,7 +60,7 @@ static THD_FUNCTION(RegulatorThd, arg) {
 
         dist = detecteur_get_distance_mm();
 
-        if (enabled_regulator && dist > 0) {
+        if (dist > 0 && dist < REGULATOR_ACTIVATION_DISTANCE_MM) {
             speed = pi_regulator((float)dist, GOAL_DISTANCE_MM);
             chMtxLock(&motors_mutex);
             right_motor_set_speed(speed);
@@ -68,6 +69,7 @@ static THD_FUNCTION(RegulatorThd, arg) {
         }
 
         chThdSleepUntilWindowed(time, time + MS2ST(100));
+        
     }
 }
 
@@ -83,6 +85,8 @@ void enable_regulator(bool enable) {
         enabled_regulator = false;
     }
 }
+
+
 
 
 
