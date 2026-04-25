@@ -22,7 +22,6 @@ static THD_WORKING_AREA(waFSMThd, 256);
 static THD_FUNCTION(FSMThd, arg) {
     (void)arg;
     chRegSetThreadName("FSM");
-    chprintf((BaseSequentialStream*)&SD3, "FSM START\r\n");
 
     systime_t time;
 
@@ -57,25 +56,11 @@ static THD_FUNCTION(FSMThd, arg) {
         //Pour l'instant, on simule "son détecté" depuis terminal
         // Mais plus tard, ça viendra du thread audio.
         if (audio_topic == NULL) {
-            audio_topic = messagebus_find_topic(&bus, "/audio_direction");
-            
-            if (audio_topic == NULL) {
-                chprintf((BaseSequentialStream*)&SD3, "FSM: topic audio NULL\r\n");
-            } else {
-                chprintf((BaseSequentialStream*)&SD3, "FSM: topic audio found\r\n");
-            }
+            audio_topic = messagebus_find_topic(&bus, "/audio_direction");  
         }
 
         if (audio_topic != NULL) {
-            bool read_ok = messagebus_topic_read(audio_topic, &audio_msg, sizeof(audio_msg));
-            
-            chprintf((BaseSequentialStream*)&SD3,
-             "FSM: read=%d sound=%d angle=%d state=%d dist=%d\r\n",
-             read_ok,
-             audio_msg.sound_detected,
-             audio_msg.angle_deg,
-             current_state,
-             dist);
+            messagebus_topic_read(audio_topic, &audio_msg, sizeof(audio_msg));    
         }
        
 
