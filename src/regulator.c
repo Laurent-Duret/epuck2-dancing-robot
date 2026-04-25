@@ -7,6 +7,8 @@
 #include "regulator.h"
 #include "Semaphore_and_mutex.h"
 #include "fsm.h"
+#include "bus.h"
+#include "topics.h"
 
 
 
@@ -53,11 +55,24 @@ static THD_FUNCTION(RegulatorThd, arg) {
     systime_t time;
     int16_t speed = 0;
     uint16_t dist = 0;
+    
+    messagebus_topic_t *distance_topic = NULL;
+    distance_msg_t distance_msg = {
+        .dist_mm = 0,
+    };
 
     while (true) {
         time = chVTGetSystemTime();
 
-        dist = detecteur_get_distance_mm();
+        if (distance_topic == NULL) {
+            distance_topic = messagebus_find_topic(&bus, "/distance");
+        }
+
+        if (distance_topic != NULL) {
+            messagebus_topic_read(distance_topic, &distance_msg, sizeof(distance_msg));
+        }
+
+        dist = distance_msg.dist_mm;
 
         if (dist > 0 && dist < REGULATOR_ACTIVATION_DISTANCE_MM) {
             speed = pi_regulator((float)dist, GOAL_DISTANCE_MM);

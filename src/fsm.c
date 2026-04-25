@@ -27,16 +27,30 @@ static THD_FUNCTION(FSMThd, arg) {
     systime_t time;
 
     messagebus_topic_t *audio_topic = NULL;
+    messagebus_topic_t *distance_topic = NULL;
+    
 
     audio_direction_msg_t audio_msg = {
         .sound_detected = false,
         .angle_deg = 0,
     };
 
+    distance_msg_t distance_msg = {
+        .dist_mm = 0,
+    };
+
     while (true) {
         time = chVTGetSystemTime();
 
-        uint16_t dist = detecteur_get_distance_mm();
+        if (distance_topic == NULL) {
+             distance_topic = messagebus_find_topic(&bus, "/distance");
+        }
+
+        if (distance_topic != NULL) {
+            messagebus_topic_read(distance_topic, &distance_msg, sizeof(distance_msg));
+        }
+
+        uint16_t dist = distance_msg.dist_mm;
 
         
         //TEMPORAIRE 
