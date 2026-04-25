@@ -5,6 +5,8 @@
 #include "fsm.h"
 #include "detecteur.h"
 #include "Semaphore_and_mutex.h"
+#include "topics.h"
+#include "bus.h"
 
 
 
@@ -20,6 +22,14 @@ static THD_FUNCTION(FSMThd, arg) {
 
     systime_t time;
 
+    messagebus_topic_t *audio_topic;
+    messagebus_find_topic_blocking(&bus, "/audio_direction");
+
+    audio_direction_msg_t audio_msg = {
+        .sound_detected = false,
+        .angle_deg = 0,
+    };
+
     while (true) {
         time = chVTGetSystemTime();
 
@@ -29,7 +39,10 @@ static THD_FUNCTION(FSMThd, arg) {
         //TEMPORAIRE 
         //Pour l'instant, on simule "son détecté" depuis terminal
         // Mais plus tard, ça viendra du thread audio.
-        bool sound_detected = rotation_get_sound_detected();
+        messagebus_topic_read(audio_topic, &audio_msg, sizeof(audio_msg));
+        bool sound_detected = audio_msg.sound_detected;
+        int16_t angle_deg = audio_msg.angle_deg;
+        
 
         switch (current_state) {
 
@@ -64,7 +77,7 @@ static THD_FUNCTION(FSMThd, arg) {
                 // right = base - angle
                 //et angle proviendra du calcul fait après FFT
                 chMtxLock(&motors_mutex);
-                rotation_and_tracking(BASE_SPEED);
+                rotation_and_tracking(BASE_SPEED, angle_deg);
                 chMtxUnlock(&motors_mutex);
 
                 break;

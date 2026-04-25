@@ -9,7 +9,6 @@
 #include "fsm.h"
 
 
-static bool enabled_regulator = false;
 
 static int16_t pi_regulator(float distance_mm, float goal_mm) {
     float error = distance_mm - goal_mm;
@@ -75,15 +74,6 @@ static THD_FUNCTION(RegulatorThd, arg) {
 
 void regulator_start(void){ 
     chThdCreateStatic(waRegulatorThd, sizeof(waRegulatorThd), NORMALPRIO, RegulatorThd, NULL);
-}
-
-void enable_regulator(bool enable) {
-    if(enable){
-        enabled_regulator = true;
-    }
-    else{
-        enabled_regulator = false;
-    }
 }
 
 

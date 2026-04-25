@@ -15,8 +15,6 @@
 
 
 void regulator_start(void);
-void enable_regulator(bool enable);
-
 
 
 

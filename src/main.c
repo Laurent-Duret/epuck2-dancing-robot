@@ -16,6 +16,9 @@
 #include "rotation.h"
 #include "Semaphore_and_mutex.h"
 #include "fsm.h"
+#include "topics.h"
+#include "bus.h"
+
 
 static void serial_start(void){
     static SerialConfig ser_cfg = {
@@ -34,6 +37,10 @@ int main(void){
     halInit();
     chSysInit();
     mpu_init();
+
+    bus_init();
+    topics_init();  
+
 
     //starts the serial communication
     serial_start();
