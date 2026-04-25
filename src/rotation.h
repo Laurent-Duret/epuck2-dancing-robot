@@ -12,7 +12,7 @@
 #define KP_ANGLE            8.0f
 #define KI_ANGLE            0.02f
 #define ANGLE_DIFF_LIMIT    2.0f
-#define MAX_TURN_SPEED      100
+#define MAX_TURN_SPEED      500
 #define MAX_SUM_ANGLE_ERROR (MAX_TURN_SPEED / KI_ANGLE)
 
 void rotation_start(void);
