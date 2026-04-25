@@ -8,6 +8,7 @@
 
 #include "main.h"
 #include "micro_processing_phase.h"
+#include "topic.h"
 
 //tout les buffers pour stocker les données des micros
 static float micLeft_cmplx_input[2 * FFT_SIZE];
@@ -15,17 +16,15 @@ static float micRight_cmplx_input[2 * FFT_SIZE];
 static float micFront_cmplx_input[2 * FFT_SIZE];
 static float micBack_cmplx_input[2 * FFT_SIZE];
 
-//Partie réelle et imaginaire des signaux transormés dans le domaine de Fourrier
-static float sig_re = 0.;
-static float sig_im = 0.;
-static float magnitude = 0.;
-static float phase = 0.;
-
-static float angle = 0.;
-static float angle_LR = 0.;
-static float angle_FB = 0.;
-
 static uint16_t nb_samples = 0;
+
+float compute_RMS(float *signal, uint16_t nb_data){
+    float sum = 0.;
+    for (uint16_t i = 0 ; i < nb_data ; i++){
+        sum += signal[i]*signal[i];
+    }
+    return sqrtf(sum/nb_data);
+}
 
 void micro_data(int16_t *data, uint16_t num_samples){
 
@@ -33,9 +32,24 @@ void micro_data(int16_t *data, uint16_t num_samples){
 	*   On récupère 160 data toutes les 10ms (16kHz)
 	*	
 	*	
-	*
 	*/
+    audio_direction_msg_t angle_source = {
+        .sound_detected = false,
+        .angle_deg = 0.,
+    };
 
+    float angle = 0.;
+    float angle_LR = 0.;
+    float angle_FB = 0.;
+
+    //check si l'amplitude du son est suffisante (=/= bruit ambiant)
+    float RMS_signal = compute_RMS(data,NB_SAMPLES_10MS);
+    if (RMS_signal < SOUND_TRESHOLD){
+        angle_source.angle_deg = 0.
+        messagebus_topic_publish(&audio_direction_topic, &angle_source, sizeof(angle_source));
+        return; 
+    }
+    
     //loop to fill the buffers
 	for(uint16_t i = 0 ; i < num_samples ; i+=4){
 
@@ -77,7 +91,12 @@ void micro_data(int16_t *data, uint16_t num_samples){
     angle_FB = estimate_projection_angle(micFront_cmplx_input, micBack_cmplx_input, FFT_SIZE); //correspond à cos(theta)
 
     angle = atan2f(angle_LR, angle_FB); //angle en radian entre -pi et pi
+    float angle_deg_360 = fmodf(angle_deg + 360.0f, 360.0f); //angle en degré en 0 et 360
 
+    //MAJ pour envoyer au topic
+    angle_source.angle_deg = angle_deg_360;
+    angle_source.sound = true;
+    messagebus_topic_publish(&audio_direction_topic, &angle_source, sizeof(angle_source));
 }
 
 
@@ -85,6 +104,11 @@ float estimate_projection_angle(float *sig_FFT_a, float *sig_FFT_b, uint16_t nb_
     float sum_sin = 0.0f;
     float sum_cos = 0.0f;
     float sum_weight = 0.0f;
+    float sig_re = 0.;
+    float sig_im = 0.;
+    float magnitude = 0.;
+    float phase = 0.;   //à définir plus proprement
+
 
     // Fréquence max utile : v_son / (2*d) = 343 / (2*0.06) ≈ 2858 Hz
     // Bin correspondant : f_max * N / Fs = 2858 * 256 / 16000 ≈ 45
@@ -103,7 +127,7 @@ float estimate_projection_angle(float *sig_FFT_a, float *sig_FFT_b, uint16_t nb_
         sig_re /= magnitude;
         sig_im /= magnitude;
 
-         //calcul de la phase :
+        //calcul de la phase :
         phase = atan2f(sig_im, sig_re);
 
         //conversion en sin(theta)
