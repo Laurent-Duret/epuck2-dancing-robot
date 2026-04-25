@@ -62,3 +62,61 @@ Utiliser une FSN => état "écouter", état "avancer", ...
 *italique*
 
 [Un lien](https://example.com)
+
+## 3) Conversion angle →  nombre de pas moteur
+
+- Pour faire tourner le robot d'un angle donné, on fait tourner les deux roues en sens opposé : une roue avance, l'autre recule.
+Le robot tourne alors en son centre.
+
+Si la distance entre les deux roues est notée $L$, alors chaque roue se trouve à une distance : 
+$R = \frac{L}{2}$ du centre de rotation.
+
+Lors d'une rotation d'angle $\theta$, chaque roue parcourt donc un arc de cercle : 
+$s = R \cdot \theta$
+
+donc :
+
+$s = \frac{L}{2} \cdot \theta$
+
+avec $\theta$ en radians.
+
+![Schéma rotation](../IMAGES/schema_angle_robot.png)
+
+
+Conversion degrés → radians : 
+
+$\theta_{\text{rad}} = \theta_{\text{deg}} \cdot \frac{\pi}{180}$
+
+On obtient donc :
+
+$s = \frac{L}{2} \cdot \theta_{\text{deg}} \cdot \frac{\pi}{180}$
+
+On sait que :
+- un tour de roue correspond à $1000$ steps
+- le périmètre des roues vaut environ $13 \text{ cm}$
+
+Le nombre de steps nécessaires vaut donc :
+
+$N_{\text{steps}} = \frac{s}{13/1000}$
+
+Formule finale :
+
+$N_{\text{steps}} =
+\frac{\frac{L}{2} \cdot \theta_{\text{deg}} \cdot \frac{\pi}{180}}{13/1000}$
+
+Après mesure à la règle de L sur le robot : $L = 5.35 \text{ cm} $;
+
+On obtient $N_{\text{steps}} = 3.6f$ environ.
+
+C'est cette valeur qu'on utilise ensuite dans le code, c'est la constante qui correspond au define STEPS_PER_DEG.
+
+
+
+
+
+
+
+
+
+
+

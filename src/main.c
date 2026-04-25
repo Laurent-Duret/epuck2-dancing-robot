@@ -7,24 +7,28 @@
 #include <usbcfg.h>
 #include <chprintf.h>
 #include <motors.h>
-#include <audio/microphone.h>
 #include <arm_math.h>
 
 #include "main.h"
-#include "audio_processing.h"
-#include "fft.h"
-#include "communications.h"
+
+#include "detecteur.h"
+#include "regulator.h"
+#include "rotation.h"
+#include "Semaphore_and_mutex.h"
+#include "fsm.h"
+#include "topics.h"
+#include "bus.h"
 
 
 static void serial_start(void){
-	static SerialConfig ser_cfg = {
-	    115200,
-	    0,
-	    0,
-	    0,
-	};
+    static SerialConfig ser_cfg = {
+        115200,
+        0,
+        0,
+        0,
+    };
 
-	sdStart(&SD3, &ser_cfg); // UART3.
+    sdStart(&SD3, &ser_cfg);
 }
 
 
@@ -34,17 +38,27 @@ int main(void){
     chSysInit();
     mpu_init();
 
+
+
     //starts the serial communication
     serial_start();
     //starts the USB communication
     usb_start();
+    
     //inits the motors
     motors_init();
-    
+
+    bus_init();
+    topics_init();  
+
+    detecteur_start();
+    regulator_start();
+    rotation_start();
+    fsm_start();
+
     while(true){
         chThdSleepMilliseconds(1000);
     }
-
 
 }
 

@@ -10,7 +10,13 @@ GLOBAL_PATH = ../e-puck2_main-processor
 
 #Source files to include
 CSRC += ./main.c \
-		./audio_processing.c \
+		./detecteur.c \
+		./regulator.c \
+		./rotation.c \
+		./Semaphore_and_mutex.c \
+		./fsm.c \
+		./topics.c \
+		./bus.c \
 		./communications.c \
 		./fft.c \
 
@@ -19,3 +25,4 @@ INCDIR +=
 
 #Jump to the main Makefile
 include $(GLOBAL_PATH)/Makefile
+
