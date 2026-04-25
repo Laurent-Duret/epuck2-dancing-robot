@@ -7,6 +7,9 @@
 #include "Semaphore_and_mutex.h"
 #include "topics.h"
 #include "bus.h"
+#include "rotation.h"
+#include <chprintf.h>
+#include <usbcfg.h>
 
 
 
@@ -19,11 +22,11 @@ static THD_WORKING_AREA(waFSMThd, 256);
 static THD_FUNCTION(FSMThd, arg) {
     (void)arg;
     chRegSetThreadName("FSM");
+    chprintf((BaseSequentialStream*)&SD3, "FSM START\r\n");
 
     systime_t time;
 
-    messagebus_topic_t *audio_topic;
-    messagebus_find_topic_blocking(&bus, "/audio_direction");
+    messagebus_topic_t *audio_topic = NULL;
 
     audio_direction_msg_t audio_msg = {
         .sound_detected = false,
@@ -39,7 +42,29 @@ static THD_FUNCTION(FSMThd, arg) {
         //TEMPORAIRE 
         //Pour l'instant, on simule "son détecté" depuis terminal
         // Mais plus tard, ça viendra du thread audio.
-        messagebus_topic_read(audio_topic, &audio_msg, sizeof(audio_msg));
+        if (audio_topic == NULL) {
+            audio_topic = messagebus_find_topic(&bus, "/audio_direction");
+            
+            if (audio_topic == NULL) {
+                chprintf((BaseSequentialStream*)&SD3, "FSM: topic audio NULL\r\n");
+            } else {
+                chprintf((BaseSequentialStream*)&SD3, "FSM: topic audio found\r\n");
+            }
+        }
+
+        if (audio_topic != NULL) {
+            bool read_ok = messagebus_topic_read(audio_topic, &audio_msg, sizeof(audio_msg));
+            
+            chprintf((BaseSequentialStream*)&SD3,
+             "FSM: read=%d sound=%d angle=%d state=%d dist=%d\r\n",
+             read_ok,
+             audio_msg.sound_detected,
+             audio_msg.angle_deg,
+             current_state,
+             dist);
+        }
+       
+
         bool sound_detected = audio_msg.sound_detected;
         int16_t angle_deg = audio_msg.angle_deg;
         

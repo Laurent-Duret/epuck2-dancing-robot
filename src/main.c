@@ -38,8 +38,6 @@ int main(void){
     chSysInit();
     mpu_init();
 
-    bus_init();
-    topics_init();  
 
 
     //starts the serial communication
@@ -49,6 +47,9 @@ int main(void){
     
     //inits the motors
     motors_init();
+
+    bus_init();
+    topics_init();  
 
     detecteur_start();
     regulator_start();

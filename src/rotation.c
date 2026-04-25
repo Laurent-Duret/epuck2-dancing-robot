@@ -8,6 +8,8 @@
 #include "regulator.h"
 #include "Semaphore_and_mutex.h"
 #include "topics.h"
+#include <chprintf.h>
+#include <usbcfg.h>
 
 
 
@@ -169,6 +171,8 @@ static THD_FUNCTION(RotationRxThd, arg){
                 }
 
                 messagebus_topic_publish(&audio_direction_topic, &audio_msg, sizeof(audio_msg));
+                chprintf((BaseSequentialStream*)&SD3, "PUBLISH sound=%d angle=%d\r\n", audio_msg.sound_detected,
+                audio_msg.angle_deg);
 
                 idx = 0;
             }
