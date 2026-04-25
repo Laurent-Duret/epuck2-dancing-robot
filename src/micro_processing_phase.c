@@ -20,18 +20,10 @@ static float sig_re = 0.;
 static float sig_im = 0.;
 static float magnitude = 0.;
 static float phase = 0.;
-/*
-static float micRight_re = 0.;
-static float micRight_im = 0.;
-static float micFront_re = 0.;
-static float micFront_im = 0.;
-static float micBack_re = 0.;
-static float micBack_im = 0.;
-*/
 
-static float angle_source = 0.;
-static float phase_diff_LR = 0.;
-static float phase_diff_FB = 0.;
+static float angle = 0.;
+static float angle_LR = 0.;
+static float angle_FB = 0.;
 
 static uint16_t nb_samples = 0;
 
@@ -80,17 +72,28 @@ void micro_data(int16_t *data, uint16_t num_samples){
 		doFFT_optimized(FFT_SIZE, micBack_cmplx_input);
 
 	}
-    //Calcul de la différence de phase entre chaque paire de micro
-    phase_diff_LR = phase_diff(micLeft_cmplx_input, micRight_cmplx_input, FFT_SIZE);
-    phase_diff_FB = phase_diff(micFront_cmplx_input, micBack_cmplx_input, FFT_SIZE);
+    //Calcul de l'angle projeté sur les deux axes :
+    angle_LR = estimate_projection_angle(micLeft_cmplx_input, micRight_cmplx_input, FFT_SIZE); //correspond à sin(theta)
+    angle_FB = estimate_projection_angle(micFront_cmplx_input, micBack_cmplx_input, FFT_SIZE); //correspond à cos(theta)
 
+    angle = atan2f(angle_LR, angle_FB); //angle en radian entre -pi et pi
 
 }
 
 
-float phase_diff(float *sig_FFT_a, float *sig_FFT_b, uint16_t nb_sample){
-    
-    for(u_int16_t k = 0 ; k <= nb_sample ; k++){
+float estimate_projection_angle(float *sig_FFT_a, float *sig_FFT_b, uint16_t nb_sample){
+    float sum_sin = 0.0f;
+    float sum_cos = 0.0f;
+    float sum_weight = 0.0f;
+
+    // Fréquence max utile : v_son / (2*d) = 343 / (2*0.06) ≈ 2858 Hz
+    // Bin correspondant : f_max * N / Fs = 2858 * 256 / 16000 ≈ 45
+    uint16_t k_max = (uint16_t)(FREQ_MAX_UTILE * nb_sample / FREQ_MAX);
+    // Bin min (~300 Hz) pour éviter le bruit basse fréquence
+    uint16_t k_min = (uint16_t)(FREQ_MIN  * nb_sample / FREQ_MAX);
+
+
+    for(u_int16_t k = k_min ; k <= k_max ; k++){
         //cross-spectrum conjugué : G = X_a*conj(X_b) :
         sig_re = sig_FFT_a[2*k]*sig_FFT_b[2*k] + sig_FFT_a[2*k+1]*sig_FFT_b[2*k+1];
         sig_im = sig_FFT_a[2*k+1]*sig_FFT_b[2*k] - sig_FFT_a[2*k]*sig_FFT_b[2*k+1];
@@ -104,12 +107,19 @@ float phase_diff(float *sig_FFT_a, float *sig_FFT_b, uint16_t nb_sample){
         phase = atan2f(sig_im, sig_re);
 
         //conversion en sin(theta)
-        float freq_k = (float)k*
-    
-    }
-    
-   
+        float freq_k = (float)k * FREQ_MAX /nb_sample;
+        
+        float sin_theta_k = phase * VITESSE_SON_AIR / (2.0f * PI * freq_k * DISTANCE_MIC_LR_FB);
+        sin_theta_k = fmaxf(-1.0f, fminf(1.0f, sin_theta_k)); // vérifier bien le calcul est valide (clamp)}
 
-   
-    return phase;
+        // Filtre : 
+        sum_sin += sin_theta_k * magnitude; //sinus pondéré
+        sum_weight += magnitude; //somme des poids
+        
+    }
+
+    if (sum_weight < 1e-9f) return 0.0f;
+    
+    return sum_sin / sum_weight;  // retourne sin(theta)
+    
 }
