@@ -16,11 +16,10 @@ static float micFront_cmplx_input[2 * FFT_SIZE];
 static float micBack_cmplx_input[2 * FFT_SIZE];
 
 //Partie réelle et imaginaire des signaux transormés dans le domaine de Fourrier
-static float sig_a_re = 0.;
-static float sig_a_im = 0.;
-static float sig_b_re = 0.;
-static float sig_b_im = 0.;
-
+static float sig_re = 0.;
+static float sig_im = 0.;
+static float magnitude = 0.;
+static float phase = 0.;
 /*
 static float micRight_re = 0.;
 static float micRight_im = 0.;
@@ -90,7 +89,27 @@ void micro_data(int16_t *data, uint16_t num_samples){
 
 
 float phase_diff(float *sig_FFT_a, float *sig_FFT_b, uint16_t nb_sample){
-    for(u_int16_t k, k <= nb_sample, k++){
-        
+    
+    for(u_int16_t k = 0 ; k <= nb_sample ; k++){
+        //cross-spectrum conjugué : G = X_a*conj(X_b) :
+        sig_re = sig_FFT_a[2*k]*sig_FFT_b[2*k] + sig_FFT_a[2*k+1]*sig_FFT_b[2*k+1];
+        sig_im = sig_FFT_a[2*k+1]*sig_FFT_b[2*k] - sig_FFT_a[2*k]*sig_FFT_b[2*k+1];
+
+        //normalisation PHAT : G' = G/|G|
+        magnitude = sqrtf(sig_re*sig_re + sig_im*sig_im) + __FLT32_EPSILON__ ;//epsilon pour éviter division par 0
+        sig_re /= magnitude;
+        sig_im /= magnitude;
+
+         //calcul de la phase :
+        phase = atan2f(sig_im, sig_re);
+
+        //conversion en sin(theta)
+        float freq_k = (float)k*
+    
     }
+    
+   
+
+   
+    return phase;
 }
