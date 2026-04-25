@@ -18,6 +18,7 @@ static float angle_source = 0.;
 static int16_t time_delay_RL = 0;
 static int16_t time_delay_RB = 0;
 
+
 void micro_data(int16_t *data, uint16_t num_samples){
 
 	/*
@@ -42,8 +43,6 @@ void micro_data(int16_t *data, uint16_t num_samples){
     if(abs(time_delay_RB) > abs(time_delay_RL)){ //corrige l'angle pour que la source soit vers l'avant du robot
         angle_source += PI;
     }
-
-    //make_a_turn(float angle); à implémenter. Relie un angle à tourner de la bonne valeur.
 }
 
 int16_t estimate_delay(int16_t *signal_a, int16_t *signal_b, uint16_t nb_data) {
