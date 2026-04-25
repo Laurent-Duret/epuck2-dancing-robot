@@ -43,6 +43,9 @@ $\Delta t = \frac{\tau_{\text{max}}}{F_s}$
 * Marche avec voix, bruit, sons complexes
 * Donne le décalage temporel → permet de calculer la direction du son
 
+**Question centrale** : comme les micros sont espacés de 60mm, on a $\Delta_{t_{max}} = 0.178 ms$.
+Donc, avec $F_e = 16kHz$, on obtient, en nombre de sample maximum de différence : $N_{max} = \Delta_{t_{max}} * F_e = 2.85$ samples de différence au maximum.
+**C'est très insuffisant** => 2 solutions : faire de l'interpolation pour augmenter le nombre de sample (limité), ou **augmenter la fréquence d'échantillonage**. Possible ? trop coûteux en calcul ?
 ### Capture et traitement du son
 
 ### Détection distance
@@ -58,6 +61,44 @@ $\Delta t = \frac{\tau_{\text{max}}}{F_s}$
 
 Utiliser une FSN => état "écouter", état "avancer", ... 
 
+### FSN ###
+Définir une thread FSN, avec 2 états : IDLE, LOCALISATION
+  communique aux autres threads l'info de l'état courant, via un TOPIC. La FSM peut tourner à une fréquence très faible
+typedef enum {
+    STATE_IDLE,
+    STATE_SEARCH,
+    STATE_MOVE,
+    STATE_AVOID,
+    STATE_STOP
+} State;
+
+while (1) {
+    switch (current_state) {
+        case SLEEP:
+            // code état idle
+            if (audio_amplitude() > TRESHOLD) {
+                current_state = STATE_SEARCH;
+            }
+            break;
+        case SEARCH_DIRECTION:
+        if (audio_amplitude() < TRESHOLD) {
+                current_state = SLEEP;
+            } 
+            // chercher cible
+            if (FINI DE TOURNER) {
+                current_state = STATE_MOVE;
+            }
+            
+            break;
+        case MOVE:
+            // avancer
+             if (audio_amplitude() < TRESHOLD) {
+                current_state = SLEEP;
+            } 
+            break;
+    }
+}
+UTILISER TOPIC !!
 
 *italique*
 

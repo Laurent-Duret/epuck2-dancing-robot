@@ -57,6 +57,45 @@ int main(void){
     fsm_start();
 
     while(true){
+    switch (current_state) {
+        case SLEEP:
+            // robot immobile en attente d'une détection de son
+            enable_regulator(STOP); //met le régulateur en sleep
+            enable_TOF(STOP); //met le TOF en sleep
+            left_motor_set_speed(STOP);
+            right_motor_set_speed(STOP);
+            enable_rotation(STOP);
+
+            break;
+        case SEARCH_DIRECTION:
+            if (audio_amplitude() < TRESHOLD) {
+                current_state = SLEEP;
+                break;
+            }           
+            enable_rotation(START);
+            if (has_turned()) {
+                current_state = MOVE;
+            }
+            
+            break;
+        case MOVE:
+            // avancer
+            if (audio_amplitude() < TRESHOLD) {
+                current_state = SLEEP;
+                break;
+            }
+            enable_regulator(START); //sortir la tâche du régulateur du sleep
+            enable_TOF(START); // sortir la tâche du TOF de sleep
+            
+            chThdSleepMilliseconds(100); //avance pendant au moins 100ms. Évite de changer constamment d'angle
+            if(!similar_angle(rotation_get_target_angle(), rotation_get_target_angle_old())){
+                current_state = SEARCH_DIRECTION;
+                enable_regulator(STOP); //met le régulateur en sleep
+                enable_TOF(STOP); //met le TOF en sleep
+            }
+
+            break;
+    }    
         chThdSleepMilliseconds(1000);
     }
 
