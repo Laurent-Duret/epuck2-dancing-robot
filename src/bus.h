@@ -5,6 +5,7 @@
 
 extern messagebus_t bus;
 
+/*********FUNCTIONS DECLARATION*********/
 void bus_init(void);
 
 #endif

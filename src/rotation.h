@@ -16,13 +16,9 @@
 #define MAX_SUM_ANGLE_ERROR (MAX_TURN_SPEED / KI_ANGLE)
 
 
+/*********FUNCTIONS DECLARATION*********/
 void rotation_start(void);
-
-
-
-
-// tracking fluide : avance + corrige angle
-void rotation_and_tracking(int16_t base_speed, int16_t angle_error_deg);
+void rotation_and_tracking(int16_t base_speed, int16_t angle_error_deg); // tracking fluide : avance + corrige angle
 
 #endif
 

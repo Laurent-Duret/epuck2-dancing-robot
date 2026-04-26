@@ -7,6 +7,7 @@
 #define FREQ_MIN 300
 #define FREQ_MAX_UTILE 2858 //Hz
 
+
 /*********FUNCTIONS DECLARATION*********/
 float compute_RMS(int16_t *signal, uint16_t nb_data);
 void micro_data(int16_t *data, uint16_t num_samples);

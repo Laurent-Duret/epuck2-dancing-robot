@@ -10,9 +10,7 @@ typedef enum {
 } robot_state;
 
 
+/*********FUNCTIONS DECLARATION*********/
 void fsm_start(void);
-
-
-
 
 #endif
