@@ -47,6 +47,8 @@ int main(void){
     
     //inits the motors
     motors_init();
+    //starts all mics, micro_data is the callback function when 10ms of data is captured.
+    mic_start(micro_data);
 
     bus_init();
     topics_init();  
