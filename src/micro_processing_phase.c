@@ -5,11 +5,10 @@
 #include <motors.h>
 #include <audio/microphone.h>
 #include <arm_math.h>
-
+#include <arm_const_structs.h> //usefull for FFT
 
 #include "micro_processing_phase.h"
 #include "topics.h"
-#include "fft.h"
 
 //tout les buffers pour stocker les données des micros
 static float micLeft_cmplx_input[2 * FFT_SIZE];
@@ -23,10 +22,11 @@ static uint16_t nb_samples = 0;
 void micro_data(int16_t *data, uint16_t num_samples){
 
 	/*
-	*   On récupère 160 data toutes les 10ms (16kHz)
+	*   Fonction de callback appelée toutes les 10ms. Donne un buffer de 160 donnés * 4 micros
 	*	
-	*	
+	*	tout les 256 données par buffer, effectue le calcul de la position d'une source sonore à partir de la phase
 	*/
+
     audio_direction_msg_t angle_source = {
         .sound_detected = false,
         .angle_deg = 0.,
@@ -81,18 +81,15 @@ void micro_data(int16_t *data, uint16_t num_samples){
 		}
 	}
 
-
-    if(nb_samples >= (2 * FFT_SIZE)){
-		/*	
-		*	FFT - SRP-PHAT processing
-		*	
+        /*	
+		*	FFT - SRP-PHAT processing	
 		*/
-
-		doFFT_optimized(FFT_SIZE, micRight_cmplx_input);
-		doFFT_optimized(FFT_SIZE, micLeft_cmplx_input);
-		doFFT_optimized(FFT_SIZE, micFront_cmplx_input);
-		doFFT_optimized(FFT_SIZE, micBack_cmplx_input);
-
+    if(nb_samples >= (2 * FFT_SIZE)){
+		
+        arm_cfft_f32(&arm_cfft_sR_f32_len1024, micRight_cmplx_input, 0, 1);
+        arm_cfft_f32(&arm_cfft_sR_f32_len1024, micLeft_cmplx_input, 0, 1);
+        arm_cfft_f32(&arm_cfft_sR_f32_len1024, micFront_cmplx_input, 0, 1);
+        arm_cfft_f32(&arm_cfft_sR_f32_len1024, micBack_cmplx_input, 0, 1);
 	}
     
 
