@@ -137,60 +137,59 @@ void rotation_and_tracking(int16_t base_speed, int16_t angle_error_deg) {
 
 //  fonction simulation dans terminal, après viendra directement du son (audio_process), on la supprimera, juste pour moi
 // pour vérifier
-static THD_FUNCTION(RotationRxThd, arg){
-    (void)arg;
-    chRegSetThreadName("RotationRX");
 
-    char rx_buf[RX_BUFFER_SIZE];
-    uint8_t idx = 0;
+// static THD_FUNCTION(RotationRxThd, arg){
+//     (void)arg;
+//     chRegSetThreadName("RotationRX");
 
-    static audio_direction_msg_t audio_msg = {
-        .sound_detected = false,
-        .angle_deg = 0,
-    };
+//     char rx_buf[RX_BUFFER_SIZE];
+//     uint8_t idx = 0;
 
-    while(true){
-        char c = (char)chSequentialStreamGet((BaseSequentialStream*)&SD3);
+//     static audio_direction_msg_t audio_msg = {
+//         .sound_detected = false,
+//         .angle_deg = 0,
+//     };
 
-        if(c == '\r' || c == '\n'){
-            if(idx > 0){
-                rx_buf[idx] = '\0';
+//     while(true){
+//         char c = (char)chSequentialStreamGet((BaseSequentialStream*)&SD3);
 
-                if(rx_buf[0] == 'A'){
-                    int angle = atoi(&rx_buf[1]);
+//         if(c == '\r' || c == '\n'){
+//             if(idx > 0){
+//                 rx_buf[idx] = '\0';
 
-                    audio_msg.angle_deg = (int16_t)angle;
+//                 if(rx_buf[0] == 'A'){
+//                     int angle = atoi(&rx_buf[1]);
+
+//                     audio_msg.angle_deg = (int16_t)angle;
 
                    
-                }
-                else if(rx_buf[0] == 'S'){
-                    int sound = atoi(&rx_buf[1]);
+//                 }
+//                 else if(rx_buf[0] == 'S'){
+//                     int sound = atoi(&rx_buf[1]);
 
-                    audio_msg.sound_detected = (sound != 0);
+//                     audio_msg.sound_detected = (sound != 0);
 
-                }
+//                 }
 
-                messagebus_topic_publish(&audio_direction_topic, &audio_msg, sizeof(audio_msg));
-                chprintf((BaseSequentialStream*)&SD3, "PUBLISH sound=%d angle=%d\r\n", audio_msg.sound_detected,
-                audio_msg.angle_deg);
+//                 messagebus_topic_publish(&audio_direction_topic, &audio_msg, sizeof(audio_msg));
 
-                idx = 0;
-            }
-        }
-        else{
-            if(idx < (RX_BUFFER_SIZE - 1)){
-                rx_buf[idx++] = c;
-            }
-        }
-    }
-}
+//                 idx = 0;
+//             }
+//         }
+//         else{
+//             if(idx < (RX_BUFFER_SIZE - 1)){
+//                 rx_buf[idx++] = c;
+//             }
+//         }
+//     }
+// }
 
 
-void rotation_start(void){
-    //chThdCreateStatic(waRotationThd, sizeof(waRotationThd), NORMALPRIO+1, RotationThd, NULL);
+// void rotation_start(void){
+//     //chThdCreateStatic(waRotationThd, sizeof(waRotationThd), NORMALPRIO+1, RotationThd, NULL);
 
-    chThdCreateStatic(waRotationRxThd, sizeof(waRotationRxThd), NORMALPRIO, RotationRxThd, NULL);
-}
+//     chThdCreateStatic(waRotationRxThd, sizeof(waRotationRxThd), NORMALPRIO, RotationRxThd, NULL);
+// }
 
 
 

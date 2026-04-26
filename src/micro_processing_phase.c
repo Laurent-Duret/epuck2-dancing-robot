@@ -6,9 +6,10 @@
 #include <audio/microphone.h>
 #include <arm_math.h>
 
-#include "main.h"
+
 #include "micro_processing_phase.h"
 #include "topics.h"
+#include "fft.h"
 
 //tout les buffers pour stocker les données des micros
 static float micLeft_cmplx_input[2 * FFT_SIZE];
@@ -16,15 +17,6 @@ static float micRight_cmplx_input[2 * FFT_SIZE];
 static float micFront_cmplx_input[2 * FFT_SIZE];
 static float micBack_cmplx_input[2 * FFT_SIZE];
 
-//Partie réelle et imaginaire des signaux transormés dans le domaine de Fourrier
-static float sig_re = 0.;
-static float sig_im = 0.;
-static float magnitude = 0.;
-static float phase = 0.;
-
-static float angle = 0.;
-static float angle_LR = 0.;
-static float angle_FB = 0.;
 
 static uint16_t nb_samples = 0;
 
@@ -47,8 +39,21 @@ void micro_data(int16_t *data, uint16_t num_samples){
     //check si l'amplitude du son est suffisante (=/= bruit ambiant)
     float RMS_signal = compute_RMS(data,NB_SAMPLES_10MS);
     if (RMS_signal < SOUND_TRESHOLD){
+        nb_samples = 0;
         angle_source.angle_deg = 0.;
-        messagebus_topic_publish(&audio_direction_topic, &angle_source, sizeof(angle_source));
+        angle_source.sound_detected = false;
+        
+        //messagebus_topic_publish(&audio_direction_topic, &angle_source, sizeof(angle_source));
+        bool published = messagebus_topic_publish(&audio_direction_topic,
+                                              &angle_source,
+                                              sizeof(angle_source));
+        chprintf((BaseSequentialStream*)&SD3,
+             "AUDIO PUB: ok=%d sound=%d angle=%d RMS=%d\r\n",
+             published,
+             angle_source.sound_detected,
+             angle_source.angle_deg,
+             (int)RMS_signal);
+
         return; 
     }
     
@@ -76,6 +81,7 @@ void micro_data(int16_t *data, uint16_t num_samples){
 		}
 	}
 
+
     if(nb_samples >= (2 * FFT_SIZE)){
 		/*	
 		*	FFT - SRP-PHAT processing
@@ -88,18 +94,42 @@ void micro_data(int16_t *data, uint16_t num_samples){
 		doFFT_optimized(FFT_SIZE, micBack_cmplx_input);
 
 	}
+    
+
+    if(nb_samples < (2 * FFT_SIZE)){
+        return;
+    }  
+
     //Calcul de l'angle projeté sur les deux axes :
     angle_LR = estimate_projection_angle(micLeft_cmplx_input, micRight_cmplx_input, FFT_SIZE); //correspond à sin(theta)
     angle_FB = estimate_projection_angle(micFront_cmplx_input, micBack_cmplx_input, FFT_SIZE); //correspond à cos(theta)
 
-    angle = atan2f(angle_LR, angle_FB); //angle en radian entre -pi et
+    angle = atan2f(angle_LR, angle_FB); //angle en radian entre -pi et pi
+    float angle_deg_360 = angle * 180.0f / PI; //angle en degré en -180 et 180
+
+    //MAJ pour envoyer au topic
+    angle_source.angle_deg = angle_deg_360;
+    angle_source.sound_detected = true;
+    //messagebus_topic_publish(&audio_direction_topic, &angle_source, sizeof(angle_source));
+    bool published = messagebus_topic_publish(&audio_direction_topic,
+                                          &angle_source,
+                                          sizeof(angle_source));
+    chprintf((BaseSequentialStream*)&SD3,
+         "AUDIO PUB: ok=%d sound=%d angle=%d RMS=%d LR=%d FB=%d\r\n",
+         published,
+         angle_source.sound_detected,
+         angle_source.angle_deg,
+         (int)RMS_signal,
+         (int)(angle_LR * 1000),
+         (int)(angle_FB * 1000));
+
+    nb_samples = 0;
 
 }
 
 
 float estimate_projection_angle(float *sig_FFT_a, float *sig_FFT_b, uint16_t nb_sample){
     float sum_sin = 0.0f;
-    float sum_cos = 0.0f;
     float sum_weight = 0.0f;
     float sig_re = 0.;
     float sig_im = 0.;
@@ -144,3 +174,15 @@ float estimate_projection_angle(float *sig_FFT_a, float *sig_FFT_b, uint16_t nb_
     return sum_sin / sum_weight;  // retourne sin(theta)
     
 }
+
+
+float compute_RMS(int16_t *signal, uint16_t nb_data){
+    float sum = 0.;
+    for (uint16_t i = 0 ; i < nb_data ; i++){
+        float x = (float)signal[i];
+        sum += x * x;
+    }
+    return sqrtf(sum/nb_data);
+}
+
+

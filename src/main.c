@@ -4,6 +4,7 @@
 #include <ch.h>
 #include <hal.h>
 #include <memory_protection.h>
+#include <audio/microphone.h>
 #include <usbcfg.h>
 #include <chprintf.h>
 #include <motors.h>
@@ -13,11 +14,13 @@
 
 #include "detecteur.h"
 #include "regulator.h"
+#include "micro_processing_phase.h"
 #include "rotation.h"
 #include "Semaphore_and_mutex.h"
 #include "fsm.h"
 #include "topics.h"
 #include "bus.h"
+
 
 
 static void serial_start(void){
@@ -47,15 +50,17 @@ int main(void){
     
     //inits the motors
     motors_init();
-    //starts all mics, micro_data is the callback function when 10ms of data is captured.
-    mic_start(micro_data);
+    
 
     bus_init();
     topics_init();  
 
+    //starts all mics, micro_data is the callback function when 10ms of data is captured.
+    mic_start(&micro_data);
+
     detecteur_start();
     regulator_start();
-    rotation_start();
+    //rotation_start();
     fsm_start();
 
     while(true){

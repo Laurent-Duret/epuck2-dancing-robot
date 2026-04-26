@@ -8,6 +8,7 @@
 #define FREQ_MAX_UTILE 2858 //Hz
 
 /*********FUNCTIONS DECLARATION*********/
-float compute_RMS(float *signal, uint16_t nb_data);
+float compute_RMS(int16_t *signal, uint16_t nb_data);
 void micro_data(int16_t *data, uint16_t num_samples);
 float estimate_projection_angle(float *sig_FFT_a, float *sig_FFT_b, uint16_t nb_sample);
+
