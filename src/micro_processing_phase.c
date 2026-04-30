@@ -85,10 +85,10 @@ void micro_data(int16_t *data, uint16_t num_samples){
 		*/
     if(nb_samples >= (2 * FFT_SIZE)){
 		
-        arm_cfft_f32(&arm_cfft_sR_f32_len1024, micRight_cmplx_input, 0, 1);
-        arm_cfft_f32(&arm_cfft_sR_f32_len1024, micLeft_cmplx_input, 0, 1);
-        arm_cfft_f32(&arm_cfft_sR_f32_len1024, micFront_cmplx_input, 0, 1);
-        arm_cfft_f32(&arm_cfft_sR_f32_len1024, micBack_cmplx_input, 0, 1);
+        arm_cfft_f32(&arm_cfft_sR_f32_len256, micRight_cmplx_input, 0, 1);
+        arm_cfft_f32(&arm_cfft_sR_f32_len256, micLeft_cmplx_input, 0, 1);
+        arm_cfft_f32(&arm_cfft_sR_f32_len256, micFront_cmplx_input, 0, 1);
+        arm_cfft_f32(&arm_cfft_sR_f32_len256, micBack_cmplx_input, 0, 1);
 	}
     
 
