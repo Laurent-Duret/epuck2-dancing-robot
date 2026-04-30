@@ -19,7 +19,6 @@ CSRC += ./main.c \
 		./topics.c \
 		./bus.c \
 		./communications.c \
-		./fft.c \
 
 #Header folders to include
 INCDIR += 

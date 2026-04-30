@@ -157,8 +157,8 @@ float estimate_projection_angle(float *sig_FFT_a, float *sig_FFT_b, uint16_t nb_
         sin_theta_k = fmaxf(-1.0f, fminf(1.0f, sin_theta_k)); // vérifier que le calcul est valide (clamp)
 
         // Filtre : 
-        sum_sin += sin_theta_k * magnitude; //sinus pondéré
-        sum_weight += magnitude; //somme des poids
+        sum_sin += sin_theta_k; //sinus pondéré
+        sum_weight += 1.0f; //somme des poids
         
     }
 
