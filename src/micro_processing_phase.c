@@ -2,14 +2,12 @@
 #include <hal.h>
 #include <usbcfg.h>
 #include <chprintf.h>
-#include <motors.h>
 #include <audio/microphone.h>
 #include <arm_math.h>
-
+#include <arm_const_structs.h> //usefull for FFT
 
 #include "micro_processing_phase.h"
 #include "topics.h"
-#include "fft.h"
 
 //tout les buffers pour stocker les données des micros
 static float micLeft_cmplx_input[2 * FFT_SIZE];
@@ -23,10 +21,11 @@ static uint16_t nb_samples = 0;
 void micro_data(int16_t *data, uint16_t num_samples){
 
 	/*
-	*   On récupère 160 data toutes les 10ms (16kHz)
+	*   Fonction de callback appelée toutes les 10ms. Donne un buffer de 160 donnés * 4 micros
 	*	
-	*	
+	*	tout les 256 données par buffer, effectue le calcul de la position d'une source sonore à partir de la phase
 	*/
+
     audio_direction_msg_t angle_source = {
         .sound_detected = false,
         .angle_deg = 0.,
@@ -81,18 +80,15 @@ void micro_data(int16_t *data, uint16_t num_samples){
 		}
 	}
 
-
-    if(nb_samples >= (2 * FFT_SIZE)){
-		/*	
-		*	FFT - SRP-PHAT processing
-		*	
+        /*	
+		*	FFT - SRP-PHAT processing	
 		*/
-
-		doFFT_optimized(FFT_SIZE, micRight_cmplx_input);
-		doFFT_optimized(FFT_SIZE, micLeft_cmplx_input);
-		doFFT_optimized(FFT_SIZE, micFront_cmplx_input);
-		doFFT_optimized(FFT_SIZE, micBack_cmplx_input);
-
+    if(nb_samples >= (2 * FFT_SIZE)){
+		
+        arm_cfft_f32(&arm_cfft_sR_f32_len1024, micRight_cmplx_input, 0, 1);
+        arm_cfft_f32(&arm_cfft_sR_f32_len1024, micLeft_cmplx_input, 0, 1);
+        arm_cfft_f32(&arm_cfft_sR_f32_len1024, micFront_cmplx_input, 0, 1);
+        arm_cfft_f32(&arm_cfft_sR_f32_len1024, micBack_cmplx_input, 0, 1);
 	}
     
 
@@ -129,39 +125,36 @@ void micro_data(int16_t *data, uint16_t num_samples){
 
 
 float estimate_projection_angle(float *sig_FFT_a, float *sig_FFT_b, uint16_t nb_sample){
+
     float sum_sin = 0.0f;
     float sum_weight = 0.0f;
-    float sig_re = 0.;
-    float sig_im = 0.;
-    float magnitude = 0.;
-    float phase = 0.;   //à définir plus proprement
-
 
     // Fréquence max utile : v_son / (2*d) = 343 / (2*0.06) ≈ 2858 Hz
     // Bin correspondant : f_max * N / Fs = 2858 * 256 / 16000 ≈ 45
     uint16_t k_max = (uint16_t)(FREQ_MAX_UTILE * nb_sample / FREQ_MAX);
+    
     // Bin min (~300 Hz) pour éviter le bruit basse fréquence
     uint16_t k_min = (uint16_t)(FREQ_MIN  * nb_sample / FREQ_MAX);
 
 
     for(u_int16_t k = k_min ; k <= k_max ; k++){
         //cross-spectrum conjugué : G = X_a*conj(X_b) :
-        sig_re = sig_FFT_a[2*k]*sig_FFT_b[2*k] + sig_FFT_a[2*k+1]*sig_FFT_b[2*k+1];
-        sig_im = sig_FFT_a[2*k+1]*sig_FFT_b[2*k] - sig_FFT_a[2*k]*sig_FFT_b[2*k+1];
+        float sig_re = sig_FFT_a[2*k]*sig_FFT_b[2*k] + sig_FFT_a[2*k+1]*sig_FFT_b[2*k+1];
+        float sig_im = sig_FFT_a[2*k+1]*sig_FFT_b[2*k] - sig_FFT_a[2*k]*sig_FFT_b[2*k+1];
 
         //normalisation PHAT : G' = G/|G|
-        magnitude = sqrtf(sig_re*sig_re + sig_im*sig_im) + __FLT32_EPSILON__ ;//epsilon pour éviter division par 0
+        float magnitude = sqrtf(sig_re*sig_re + sig_im*sig_im) + __FLT32_EPSILON__ ; //epsilon pour éviter division par 0
         sig_re /= magnitude;
         sig_im /= magnitude;
 
         //calcul de la phase :
-        phase = atan2f(sig_im, sig_re);
+        float phase = atan2f(sig_im, sig_re);
 
         //conversion en sin(theta)
         float freq_k = (float)k * FREQ_MAX /nb_sample;
         
         float sin_theta_k = phase * VITESSE_SON_AIR / (2.0f * PI * freq_k * DISTANCE_MIC_LR_FB);
-        sin_theta_k = fmaxf(-1.0f, fminf(1.0f, sin_theta_k)); // vérifier bien le calcul est valide (clamp)}
+        sin_theta_k = fmaxf(-1.0f, fminf(1.0f, sin_theta_k)); // vérifier que le calcul est valide (clamp)
 
         // Filtre : 
         sum_sin += sin_theta_k * magnitude; //sinus pondéré

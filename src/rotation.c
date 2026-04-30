@@ -112,8 +112,7 @@ void rotation_and_tracking(int16_t base_speed, int16_t angle_error_deg) {
 }
 
 // fonction appelé dans le cas je tourne mais n'avance pas pendant en même temps (première version avec calcul exact de nombre_step)
-// qu'on va finalement abandonner, RIP
-
+// qu'on va finalement abandonner, RIP :((((((((((((( snif
 
 // static THD_FUNCTION(RotationThd, arg){
 //     (void)arg;

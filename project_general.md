@@ -46,6 +46,10 @@ $\Delta t = \frac{\tau_{\text{max}}}{F_s}$
 **Question centrale** : comme les micros sont espacés de 60mm, on a $\Delta_{t_{max}} = 0.178 ms$.
 Donc, avec $F_e = 16kHz$, on obtient, en nombre de sample maximum de différence : $N_{max} = \Delta_{t_{max}} * F_e = 2.85$ samples de différence au maximum.
 **C'est très insuffisant** => 2 solutions : faire de l'interpolation pour augmenter le nombre de sample (limité), ou **augmenter la fréquence d'échantillonage**. Possible ? trop coûteux en calcul ?
+
+
+
+[Voir ici pour plus de documentation](https://dsp.stackexchange.com/questions/74574/understanding-gcc-phat-as-a-feature)
 ### Capture et traitement du son
 
 ### Détection distance
@@ -64,6 +68,7 @@ Utiliser une FSN => état "écouter", état "avancer", ...
 ### FSN ###
 Définir une thread FSN, avec 2 états : IDLE, LOCALISATION
   communique aux autres threads l'info de l'état courant, via un TOPIC. La FSM peut tourner à une fréquence très faible
+
 typedef enum {
     STATE_IDLE,
     STATE_SEARCH,
@@ -71,7 +76,6 @@ typedef enum {
     STATE_AVOID,
     STATE_STOP
 } State;
-
 while (1) {
     switch (current_state) {
         case SLEEP:
@@ -87,8 +91,7 @@ while (1) {
             // chercher cible
             if (FINI DE TOURNER) {
                 current_state = STATE_MOVE;
-            }
-            
+            }            
             break;
         case MOVE:
             // avancer
@@ -98,11 +101,10 @@ while (1) {
             break;
     }
 }
-UTILISER TOPIC !!
 
-*italique*
 
-[Un lien](https://example.com)
+
+
 
 ## 3) Conversion angle →  nombre de pas moteur
 
