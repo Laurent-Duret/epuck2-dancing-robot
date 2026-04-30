@@ -13,8 +13,8 @@
 
 
 
-static THD_WORKING_AREA(waRotationThd, 256);
-static THD_WORKING_AREA(waRotationRxThd, 256);
+//static THD_WORKING_AREA(waRotationThd, 256);
+//static THD_WORKING_AREA(waRotationRxThd, 256);
 
 
 // static void rotate_robot(int16_t angle_deg){
