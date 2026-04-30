@@ -56,7 +56,7 @@ int main(void){
     topics_init();  
 
     //starts all mics, micro_data is the callback function when 10ms of data is captured.
-    mic_start(&micro_data);
+    mic_start(micro_data);
 
     detecteur_start();
     regulator_start();
