@@ -42,10 +42,8 @@ void micro_data(int16_t *data, uint16_t num_samples){
         angle_source.angle_deg = 0.;
         angle_source.sound_detected = false;
         
-        //messagebus_topic_publish(&audio_direction_topic, &angle_source, sizeof(angle_source));
-        bool published = messagebus_topic_publish(&audio_direction_topic,
-                                              &angle_source,
-                                              sizeof(angle_source));
+        messagebus_topic_publish(&audio_direction_topic, &angle_source, sizeof(angle_source));
+
         return; 
     }
     
@@ -74,7 +72,7 @@ void micro_data(int16_t *data, uint16_t num_samples){
 	}
 
         /*	
-		*	FFT - SRP-PHAT processing	
+		*	Calculs des FFT de chaque signaux par micro
 		*/
     if(nb_samples >= (2 * FFT_SIZE)){
 		
@@ -84,7 +82,6 @@ void micro_data(int16_t *data, uint16_t num_samples){
         arm_cfft_f32(&arm_cfft_sR_f32_len256, micBack_cmplx_input, 0, 1);
 	}
     
-
     if(nb_samples < (2 * FFT_SIZE)){
         return;
     }  
@@ -99,10 +96,9 @@ void micro_data(int16_t *data, uint16_t num_samples){
     //MAJ pour envoyer au topic
     angle_source.angle_deg = angle_deg_360;
     angle_source.sound_detected = true;
-    //messagebus_topic_publish(&audio_direction_topic, &angle_source, sizeof(angle_source));
-    bool published = messagebus_topic_publish(&audio_direction_topic,
-                                          &angle_source,
-                                          sizeof(angle_source));
+    
+    messagebus_topic_publish(&audio_direction_topic, &angle_source, sizeof(angle_source));
+
     nb_samples = 0;
 
 }

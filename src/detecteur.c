@@ -7,7 +7,6 @@
 #include "leds.h"
 #include "topics.h"
 
-
 #define DIST_THRESHOLD_MM 100
 
 
@@ -31,7 +30,6 @@ static THD_FUNCTION(DetecteurThd, arg) {
         } else {
             set_led(LED1, 0);
         }
-
         chThdSleepMilliseconds(100);
     }
 
