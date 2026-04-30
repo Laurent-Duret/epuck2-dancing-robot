@@ -11,8 +11,6 @@
 #include <chprintf.h>
 #include <usbcfg.h>
 
-
-
 static THD_WORKING_AREA(waRotationThd, 256);
 static THD_WORKING_AREA(waRotationRxThd, 256);
 

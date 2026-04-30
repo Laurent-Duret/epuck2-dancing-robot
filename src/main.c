@@ -11,7 +11,6 @@
 #include <arm_math.h>
 
 #include "main.h"
-
 #include "detecteur.h"
 #include "regulator.h"
 #include "micro_processing_phase.h"
@@ -20,8 +19,6 @@
 #include "fsm.h"
 #include "topics.h"
 #include "bus.h"
-
-
 
 static void serial_start(void){
     static SerialConfig ser_cfg = {
@@ -34,33 +31,24 @@ static void serial_start(void){
     sdStart(&SD3, &ser_cfg);
 }
 
-
 int main(void){
 
     halInit();
     chSysInit();
     mpu_init();
-
-
-
     //starts the serial communication
     serial_start();
     //starts the USB communication
-    usb_start();
-    
+    usb_start();    
     //inits the motors
-    motors_init();
-    
-
+    motors_init(); 
     bus_init();
     topics_init();  
-
     //starts all mics, micro_data is the callback function when 10ms of data is captured.
     mic_start(&micro_data);
-
     detecteur_start();
     regulator_start();
-    //rotation_start();
+    //rotation_start(); ???????
     fsm_start();
 
     while(true){

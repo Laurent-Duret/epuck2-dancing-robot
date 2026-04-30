@@ -8,7 +8,6 @@
 #define ROTATION_SPEED      200
 #define STEPS_PER_DEG       3.59f
 #define RX_BUFFER_SIZE      16
-
 #define KP_ANGLE            8.0f
 #define KI_ANGLE            0.02f
 #define ANGLE_DIFF_LIMIT    2.0f

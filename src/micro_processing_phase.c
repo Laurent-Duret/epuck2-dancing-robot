@@ -46,13 +46,6 @@ void micro_data(int16_t *data, uint16_t num_samples){
         bool published = messagebus_topic_publish(&audio_direction_topic,
                                               &angle_source,
                                               sizeof(angle_source));
-        chprintf((BaseSequentialStream*)&SD3,
-             "AUDIO PUB: ok=%d sound=%d angle=%d RMS=%d\r\n",
-             published,
-             angle_source.sound_detected,
-             angle_source.angle_deg,
-             (int)RMS_signal);
-
         return; 
     }
     
@@ -110,15 +103,6 @@ void micro_data(int16_t *data, uint16_t num_samples){
     bool published = messagebus_topic_publish(&audio_direction_topic,
                                           &angle_source,
                                           sizeof(angle_source));
-    chprintf((BaseSequentialStream*)&SD3,
-         "AUDIO PUB: ok=%d sound=%d angle=%d RMS=%d LR=%d FB=%d\r\n",
-         published,
-         angle_source.sound_detected,
-         angle_source.angle_deg,
-         (int)RMS_signal,
-         (int)(angle_LR * 1000),
-         (int)(angle_FB * 1000));
-
     nb_samples = 0;
 
 }

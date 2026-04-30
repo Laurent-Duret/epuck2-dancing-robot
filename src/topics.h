@@ -14,10 +14,13 @@ typedef struct {
     uint16_t dist_mm;
 } distance_msg_t;
 
-void topics_init(void);
-
+/*********INCLUDE TOPICS*********/
 extern messagebus_topic_t audio_direction_topic;
 extern messagebus_topic_t distance_topic;
 
+
+
+/*********FUNCTIONS DECLARATION*********/
+void topics_init(void);
 #endif
 

@@ -10,19 +10,14 @@
 #include "bus.h"
 #include "topics.h"
 
-
-
 static int16_t pi_regulator(float distance_mm, float goal_mm) {
     float error = distance_mm - goal_mm;
     float speed = 0.0f;
     static float sum_error = 0.0f;
 
-
-    
     if (fabsf(error) < ERROR_THRESHOLD_MM) {
         return 0;
     }
-
 
     sum_error += error;
 
@@ -34,8 +29,7 @@ static int16_t pi_regulator(float distance_mm, float goal_mm) {
     }
 
     speed = KP * error + KI * sum_error;
-
-
+    
     // saturation
     if (speed > MOTOR_SPEED_LIMIT) {
         speed = MOTOR_SPEED_LIMIT;
