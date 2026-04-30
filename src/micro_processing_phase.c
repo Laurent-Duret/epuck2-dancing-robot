@@ -130,10 +130,10 @@ float estimate_projection_angle(float *sig_FFT_a, float *sig_FFT_b, uint16_t nb_
     float sum_weight = 0.0f;
 
     // Fréquence max utile : v_son / (2*d) = 343 / (2*0.06) ≈ 2858 Hz
-    // Bin correspondant : f_max * N / Fs = 2858 * 256 / 16000 ≈ 45
+    // Bin correspondant : f_max * N / Fs = 2800 * 256 / 16000 ≈ 80
     uint16_t k_max = (uint16_t)(FREQ_MAX_UTILE * nb_sample / FREQ_MAX);
     
-    // Bin min (~300 Hz) pour éviter le bruit basse fréquence
+    // Bin min (~200 Hz) pour éviter le bruit basse fréquence
     uint16_t k_min = (uint16_t)(FREQ_MIN  * nb_sample / FREQ_MAX);
 
 
