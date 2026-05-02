@@ -3,6 +3,10 @@
 
 #include <msgbus/messagebus.h>
 
+// Déclaration globale du message bus.
+// Le bus est le "canal de communication" entre les threads.
+// Tous les topics y sont enregistrés
+
 extern messagebus_t bus;
 
 /*********FUNCTIONS DECLARATION*********/

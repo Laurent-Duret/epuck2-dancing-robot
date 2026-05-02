@@ -1,76 +1,226 @@
 #include <ch.h>
 #include <hal.h>
 #include <usbcfg.h>
+#include <stdbool.h>
 #include <chprintf.h>
-#include <motors.h>
 #include <audio/microphone.h>
 #include <arm_math.h>
+#include <arm_const_structs.h> //usefull for FFT
 
-#include "main.h"
 #include "micro_processing.h"
+#include "topics.h"
 
-//tout les buffers pour stocker les données des micros pertinents A METTRE EN FLOAT ? COMME TP5 SOLUTION AU DESSUS ?
-static int16_t right[NB_SAMPLES_10MS];
-static int16_t left[NB_SAMPLES_10MS];
-static int16_t back[NB_SAMPLES_10MS];
+//tout les buffers pour stocker les données des micros
+static float micLeft_cmplx_input[2 * FFT_SIZE];
+static float micRight_cmplx_input[2 * FFT_SIZE];
+static float micFront_cmplx_input[2 * FFT_SIZE];
+static float micBack_cmplx_input[2 * FFT_SIZE];
 
-static float angle_source = 0.;
-static int16_t time_delay_RL = 0;
-static int16_t time_delay_RB = 0;
 
+
+
+
+
+
+// Met à jour la détection du son à partir du RMS.
+// Détection initiale avec un seuil bas (SOUND_START_TRESHOLD)
+// pour être sensible au début du son.
+// Une fois détecté, un seuil plus élevé (SOUND_KEEP_TRESHOLD)
+// est utilisé pour éviter que le bruit des moteurs maintienne
+// la détection (ou frottement avec surface)
+// La disparition du son est confirmée après plusieurs cycles
+// consécutifs sans signal valide (SOUND_LOST_LIMIT).
+
+bool update_sound_detection(float rms_signal) {
+    static bool sound_state = false;
+    static uint8_t lost_counter = 0;
+
+    if (!sound_state) {
+        // Robot silencieux / sleep : on veut détecter facilement le début du son
+        if (rms_signal > SOUND_START_TRESHOLD) {
+            sound_state = true;
+            lost_counter = 0;
+        }
+    } else {
+        // Son déjà détecté : on devient plus strict pour éviter
+        // que le bruit des roues maintienne sound_detected à true
+        if (rms_signal > SOUND_KEEP_TRESHOLD) {
+            lost_counter = 0;
+        } else {
+            lost_counter++;
+
+            if (lost_counter >= SOUND_LOST_LIMIT) {
+                sound_state = false;
+                lost_counter = 0;
+            }
+        }
+    }
+
+    return sound_state;
+}
+
+
+static uint16_t nb_samples = 0;
 
 void micro_data(int16_t *data, uint16_t num_samples){
 
 	/*
-	*
-	*	We get 160 samples per mic every 10ms => 16kHz
-	*	on récupère les données des micros, on fait la corrélation entre LEFT et RIGHT
-	*	puis on compare le micro Back et Left 
-	*
+	*   Fonction de callback appelée toutes les 10ms. Donne un buffer de 160 donnés * 4 micros
+	*	
+	*	tout les 256 données par buffer, effectue le calcul de la position d'une source sonore à partir de la phase
 	*/
 
-    for (int n = 0; n < NB_SAMPLES_10MS; n++) {
-        right[n] = data[4*n + MIC_RIGHT];
-        left[n]  = data[4*n + MIC_LEFT];
-        back[n] = data[4*n + MIC_BACK];
+    audio_direction_msg_t angle_source = {
+        .sound_detected = false,
+        .angle_deg = 0.,
+    };
+
+    float angle = 0.;
+    float angle_LR = 0.;
+    float angle_FB = 0.;
+
+    //check si l'amplitude du son est suffisante (=/= bruit ambiant)
+    float RMS_signal = compute_RMS(data,NB_SAMPLES_10MS);
+    bool sound_state = update_sound_detection(RMS_signal);
+    if (!sound_state){
+        nb_samples = 0;
+        angle_source.angle_deg = 0.;
+        angle_source.sound_detected = false;
+        
+        //messagebus_topic_publish(&audio_direction_topic, &angle_source, sizeof(angle_source));
+        bool published = messagebus_topic_publish(&audio_direction_topic,
+                                              &angle_source,
+                                              sizeof(angle_source));
+        chprintf((BaseSequentialStream*)&SD3,
+             "AUDIO PUB: ok=%d sound=%d angle=%d RMS=%d\r\n",
+             published,
+             angle_source.sound_detected,
+             angle_source.angle_deg,
+             (int)RMS_signal);
+
+        return; 
     }
+    
+    //loop to fill the buffers
+	for(uint16_t i = 0 ; i < num_samples ; i+=4){
 
-    time_delay_RL = estimate_delay(right, left, NB_SAMPLES_10MS);
-    time_delay_RB = estimate_delay(right, back, NB_SAMPLES_10MS); 
+		//construct an array of complex numbers. Put 0 to the imaginary part
+		micRight_cmplx_input[nb_samples] = (float)data[i + MIC_RIGHT];
+		micLeft_cmplx_input[nb_samples] = (float)data[i + MIC_LEFT];
+		micBack_cmplx_input[nb_samples] = (float)data[i + MIC_BACK];
+		micFront_cmplx_input[nb_samples] = (float)data[i + MIC_FRONT];
 
-    angle_source = asin((VITESSE_SON_AIR*time_delay_RL)/DISTANCE_MIC_LR); //angle sens ANTI-trigo par rapport à la source. [-pi/2, pi/2]
+		nb_samples++;
 
-    if(abs(time_delay_RB) > abs(time_delay_RL)){ //corrige l'angle pour que la source soit vers l'avant du robot
-        angle_source += PI;
-    }
+		micRight_cmplx_input[nb_samples] = 0;
+		micLeft_cmplx_input[nb_samples] = 0;
+		micBack_cmplx_input[nb_samples] = 0;
+		micFront_cmplx_input[nb_samples] = 0;
+
+		nb_samples++;
+
+		//stop when buffer is full
+		if(nb_samples >= (2 * FFT_SIZE)){
+			break;
+		}
+	}
+
+        /*	
+		*	FFT - SRP-PHAT processing	
+		*/
+    if(nb_samples >= (2 * FFT_SIZE)){
+		
+        arm_cfft_f32(&arm_cfft_sR_f32_len1024, micRight_cmplx_input, 0, 1);
+        arm_cfft_f32(&arm_cfft_sR_f32_len1024, micLeft_cmplx_input, 0, 1);
+        arm_cfft_f32(&arm_cfft_sR_f32_len1024, micFront_cmplx_input, 0, 1);
+        arm_cfft_f32(&arm_cfft_sR_f32_len1024, micBack_cmplx_input, 0, 1);
+	}
+    
+
+    if(nb_samples < (2 * FFT_SIZE)){
+        return;
+    }  
+
+    //Calcul de l'angle projeté sur les deux axes :
+    angle_LR = estimate_projection_angle(micLeft_cmplx_input, micRight_cmplx_input, FFT_SIZE); //correspond à sin(theta)
+    angle_FB = estimate_projection_angle(micFront_cmplx_input, micBack_cmplx_input, FFT_SIZE); //correspond à cos(theta)
+
+    angle = atan2f(angle_LR, angle_FB); //angle en radian entre -pi et pi
+    float angle_deg_360 = angle * 180.0f / PI; //angle en degré en -180 et 180
+
+    //MAJ pour envoyer au topic
+    angle_source.angle_deg = angle_deg_360;
+    angle_source.sound_detected = true;
+    //messagebus_topic_publish(&audio_direction_topic, &angle_source, sizeof(angle_source));
+    bool published = messagebus_topic_publish(&audio_direction_topic,
+                                          &angle_source,
+                                          sizeof(angle_source));
+    chprintf((BaseSequentialStream*)&SD3,
+         "AUDIO PUB: ok=%d sound=%d angle=%d RMS=%d LR=%d FB=%d\r\n",
+         published,
+         angle_source.sound_detected,
+         angle_source.angle_deg,
+         (int)RMS_signal,
+         (int)(angle_LR * 1000),
+         (int)(angle_FB * 1000));
+
+    nb_samples = 0;
+
 }
 
-int16_t estimate_delay(int16_t *signal_a, int16_t *signal_b, uint16_t nb_data) {
-   // compute cross_correlation between 2 discrete signals containing nb_data data
-   // retourne le délai approximatif entre les 2 signaux 
 
-    int max_tau = 5; //à définir !! prendre en compte la différence maximum attendue du son capté entre les 2 micros espacés de 60mm
-    int32_t best_score = INT32_MIN;
-    int16_t best_tau = 0;
+float estimate_projection_angle(float *sig_FFT_a, float *sig_FFT_b, uint16_t nb_sample){
 
-    //calculer le maximum de la corrélation, renvoyer à quel décalage temporel Tau ce maximum est atteint
-    for(int tau = -max_tau; tau <= max_tau; tau++) {
+    float sum_sin = 0.0f;
+    float sum_weight = 0.0f;
 
-        int32_t score = 0; //score est la correlation calculée R(Tau)
+    // Fréquence max utile : v_son / (2*d) = 343 / (2*0.06) ≈ 2858 Hz
+    // Bin correspondant : f_max * N / Fs = 2858 * 256 / 16000 ≈ 45
+    uint16_t k_max = (uint16_t)(FREQ_MAX_UTILE * nb_sample / FREQ_MAX);
+    
+    // Bin min (~300 Hz) pour éviter le bruit basse fréquence
+    uint16_t k_min = (uint16_t)(FREQ_MIN  * nb_sample / FREQ_MAX);
 
-        for(int i = 0; i < nb_data; i++) {
-            int j = i + tau;
 
-            if(j >= 0 && j < nb_data) { //on ignore les indices invalides à cause du décalage
-                score += (int32_t)signal_a[i] *signal_b[j]; // cast pour éviter les dépassements de capacité (multiplication de 2 int16)
-            }
-        }
+    for(u_int16_t k = k_min ; k <= k_max ; k++){
+        //cross-spectrum conjugué : G = X_a*conj(X_b) :
+        float sig_re = sig_FFT_a[2*k]*sig_FFT_b[2*k] + sig_FFT_a[2*k+1]*sig_FFT_b[2*k+1];
+        float sig_im = sig_FFT_a[2*k+1]*sig_FFT_b[2*k] - sig_FFT_a[2*k]*sig_FFT_b[2*k+1];
 
-        if(score > best_score) {
-            best_score = score;
-            best_tau = tau;
-        }
+        //normalisation PHAT : G' = G/|G|
+        float magnitude = sqrtf(sig_re*sig_re + sig_im*sig_im) + __FLT32_EPSILON__ ; //epsilon pour éviter division par 0
+        sig_re /= magnitude;
+        sig_im /= magnitude;
+
+        //calcul de la phase :
+        float phase = atan2f(sig_im, sig_re);
+
+        //conversion en sin(theta)
+        float freq_k = (float)k * FREQ_MAX /nb_sample;
+        
+        float sin_theta_k = phase * VITESSE_SON_AIR / (2.0f * PI * freq_k * DISTANCE_MIC_LR_FB);
+        sin_theta_k = fmaxf(-1.0f, fminf(1.0f, sin_theta_k)); // vérifier que le calcul est valide (clamp)
+
+        // Filtre : 
+        sum_sin += sin_theta_k; //sinus pondéré
+        sum_weight += 1.0f; //somme des poids
+        
     }
 
-    return best_tau;
+    if (sum_weight < 1e-9f) return 0.0f;
+    
+    return sum_sin / sum_weight;  // retourne sin(theta)
+    
 }
+
+
+float compute_RMS(int16_t *signal, uint16_t nb_data){
+    float sum = 0.;
+    for (uint16_t i = 0 ; i < nb_data ; i++){
+        float x = (float)signal[i];
+        sum += x * x;
+    }
+    return sqrtf(sum/nb_data);
+}
+
+

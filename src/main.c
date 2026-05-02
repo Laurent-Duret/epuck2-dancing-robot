@@ -13,9 +13,8 @@
 #include "main.h"
 
 #include "detecteur.h"
-#include "regulator.h"
-#include "micro_processing_phase.h"
-#include "rotation.h"
+#include "commande_moteur.h"
+#include "micro_processing.h"
 #include "Semaphore_and_mutex.h"
 #include "fsm.h"
 #include "topics.h"
@@ -36,7 +35,8 @@ static void serial_start(void){
 
 
 int main(void){
-
+    
+    //Initialisation bas niveau de ChibiOS et du hardware.
     halInit();
     chSysInit();
     mpu_init();
@@ -49,25 +49,23 @@ int main(void){
     usb_start();
     
     //inits the motors
-    motors_init();
-    
-
+    motors_init(); 
+    //Initialisation du message bus et des topics utilisés pour échanger
+    //les données entre threads
     bus_init();
     topics_init();  
 
     //starts all mics, micro_data is the callback function when 10ms of data is captured.
-    mic_start(micro_data);
+    mic_start(&micro_data);
 
+    //Démarrage des threads principaux
     detecteur_start();
-    regulator_start();
-    //rotation_start();
     fsm_start();
 
     while(true){
     
         chThdSleepMilliseconds(1000);
     }
-
 }
 
 #define STACK_CHK_GUARD 0xe2dee396
@@ -76,6 +74,8 @@ uintptr_t __stack_chk_guard = STACK_CHK_GUARD;
 void __stack_chk_fail(void){
     chSysHalt("Stack smashing detected");
 }
+
+
 
 
 

@@ -4,10 +4,15 @@
 #include "bus.h"
 #include "topics.h"
 
+
+
+// Déclaration des topics utilisés dans le projet.
+// Chaque topic correspond à un type de donnée partagé entre modules.
+
 messagebus_topic_t audio_direction_topic;
 messagebus_topic_t distance_topic;
 
-
+// Chaque topic possède son propre mutex et sa propre condition variable.
 static MUTEX_DECL(audio_direction_topic_lock);
 static CONDVAR_DECL(audio_direction_topic_condvar);
 
@@ -15,8 +20,14 @@ static CONDVAR_DECL(audio_direction_topic_condvar);
 static MUTEX_DECL(distance_topic_lock);
 static CONDVAR_DECL(distance_topic_condvar);
 
+// Buffers internes contenant la dernière valeur publiée sur chaque topic.
 static audio_direction_msg_t audio_direction_buffer;
 static distance_msg_t distance_buffer;
+
+
+// Initialise les topics et les rend visibles sur le message bus.
+//Les autres threads peuvent ensuite les retrouver avec leur nom :
+// "/audio_direction" et "/distance".
 
 void topics_init(void) {
 
