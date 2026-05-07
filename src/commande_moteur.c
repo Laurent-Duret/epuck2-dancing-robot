@@ -6,7 +6,7 @@
 #include "leds.h"
 #include "detecteur.h"
 #include "commande_moteur.h"
-#include "Semaphore_and_mutex.h"
+#include "mutex.h"
 #include "fsm.h"
 #include "bus.h"
 #include "topics.h"
@@ -28,6 +28,7 @@ static int32_t rotation_target_steps = 0;
 
 static int16_t pi_distance_regulator(float distance_mm, float goal_mm) {
     float error = distance_mm - goal_mm;
+    static float old_error = 0.0f;
     float speed = 0.0f;
     static float sum_error = 0.0f;
 
@@ -44,15 +45,17 @@ static int16_t pi_distance_regulator(float distance_mm, float goal_mm) {
         sum_error = -MAX_SUM_ERROR;
     }
 
-    speed = KP * error + KI * sum_error;
+    speed = KP * error + KI * sum_error; //+ KD * (old_error - error);
     
     // saturation
-    static uint16_t limit_speed = 1000;
+    uint16_t limit_speed = 1000;
     if (speed > limit_speed) {
         speed = limit_speed;
     } else if (speed < -limit_speed) {
         speed = -limit_speed;
     }
+
+    old_error = error;
 
     return (int16_t)speed;
 }

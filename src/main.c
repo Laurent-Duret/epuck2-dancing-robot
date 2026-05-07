@@ -15,7 +15,7 @@
 #include "detecteur.h"
 #include "commande_moteur.h"
 #include "micro_processing.h"
-#include "Semaphore_and_mutex.h"
+#include "mutex.h"
 #include "fsm.h"
 #include "topics.h"
 #include "bus.h"

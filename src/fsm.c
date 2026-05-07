@@ -4,7 +4,7 @@
 
 #include "fsm.h"
 #include "detecteur.h"
-#include "Semaphore_and_mutex.h"
+#include "mutex.h"
 #include "topics.h"
 #include "bus.h"
 #include "commande_moteur.h"
