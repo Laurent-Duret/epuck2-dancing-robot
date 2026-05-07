@@ -27,6 +27,10 @@ typedef struct {
 extern messagebus_topic_t audio_direction_topic;
 extern messagebus_topic_t distance_topic;
 
+
+// Initialise les topics et les rend visibles sur le message bus.
+void topics_init(void);
+
 #endif
 
 

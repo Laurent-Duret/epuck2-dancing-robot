@@ -4,7 +4,6 @@
 
 /*********FUNCTIONS DECLARATION*********/
 void detecteur_start(void);
-void detecteur_stop(void);
 
 #endif
 

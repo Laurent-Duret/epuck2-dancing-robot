@@ -11,7 +11,7 @@
 #define GOAL_DISTANCE_MM        100.0f
 #define ERROR_THRESHOLD_MM      5.0f
 #define KP                      40.0f
-#define KI                      0.1f
+#define KI                      6.0f
 
 // Paramètres liés aux rotations et au suivi angulaire (régulateur PI également mais pour suivi fluide)
 // STEPS_PER_DEG convertit un angle demandé en nombre de pas moteur

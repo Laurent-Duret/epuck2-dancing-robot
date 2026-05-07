@@ -53,20 +53,11 @@ static THD_FUNCTION(FSMThd, arg) {
 
         if (distance_topic == NULL) {
              distance_topic = messagebus_find_topic(&bus, "/distance");
-             chprintf((BaseSequentialStream*)&SD3,
-             "FSM FIND distance: %s\r\n",
-             distance_topic ? "FOUND" : "NULL");
         }
 
         if (distance_topic != NULL) {
-            //messagebus_topic_read(distance_topic, &distance_msg, sizeof(distance_msg));
-            bool dist_ok = messagebus_topic_read(distance_topic,
-                                         &distance_msg,
-                                         sizeof(distance_msg));
-            chprintf((BaseSequentialStream*)&SD3,
-             "FSM READ distance: ok=%d dist=%d\r\n",
-             dist_ok,
-             distance_msg.dist_mm);
+            messagebus_topic_read(distance_topic, &distance_msg, sizeof(distance_msg));
+            
         }
 
         uint16_t dist = distance_msg.dist_mm;
@@ -77,22 +68,11 @@ static THD_FUNCTION(FSMThd, arg) {
         // Mais plus tard, ça viendra du thread audio.
         if (audio_topic == NULL) {
             audio_topic = messagebus_find_topic(&bus, "/audio_direction");  
-            chprintf((BaseSequentialStream*)&SD3,
-             "FSM FIND audio: %s\r\n",
-             audio_topic ? "FOUND" : "NULL");
         }
 
         if (audio_topic != NULL) {
-            //messagebus_topic_read(audio_topic, &audio_msg, sizeof(audio_msg));    
-            bool audio_ok = messagebus_topic_read(audio_topic,
-                                          &audio_msg,
-                                          sizeof(audio_msg));
-            chprintf((BaseSequentialStream*)&SD3,
-             "FSM READ audio: ok=%d sound=%d angle=%d state=%d\r\n",
-             audio_ok,
-             audio_msg.sound_detected,
-             audio_msg.angle_deg,
-             current_state);
+            messagebus_topic_read(audio_topic, &audio_msg, sizeof(audio_msg));    
+        
         }
        
 

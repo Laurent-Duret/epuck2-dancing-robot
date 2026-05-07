@@ -19,47 +19,6 @@ static float micBack_cmplx_input[2 * FFT_SIZE];
 
 
 
-
-
-
-// Met à jour la détection du son à partir du RMS.
-// Détection initiale avec un seuil bas (SOUND_START_TRESHOLD)
-// pour être sensible au début du son.
-// Une fois détecté, un seuil plus élevé (SOUND_KEEP_TRESHOLD)
-// est utilisé pour éviter que le bruit des moteurs maintienne
-// la détection (ou frottement avec surface)
-// La disparition du son est confirmée après plusieurs cycles
-// consécutifs sans signal valide (SOUND_LOST_LIMIT).
-
-bool update_sound_detection(float rms_signal) {
-    static bool sound_state = false;
-    static uint8_t lost_counter = 0;
-
-    if (!sound_state) {
-        // Robot silencieux / sleep : on veut détecter facilement le début du son
-        if (rms_signal > SOUND_START_TRESHOLD) {
-            sound_state = true;
-            lost_counter = 0;
-        }
-    } else {
-        // Son déjà détecté : on devient plus strict pour éviter
-        // que le bruit des roues maintienne sound_detected à true
-        if (rms_signal > SOUND_KEEP_TRESHOLD) {
-            lost_counter = 0;
-        } else {
-            lost_counter++;
-
-            if (lost_counter >= SOUND_LOST_LIMIT) {
-                sound_state = false;
-                lost_counter = 0;
-            }
-        }
-    }
-
-    return sound_state;
-}
-
-
 static uint16_t nb_samples = 0;
 
 void micro_data(int16_t *data, uint16_t num_samples){
@@ -80,27 +39,17 @@ void micro_data(int16_t *data, uint16_t num_samples){
     float angle_FB = 0.;
 
     //check si l'amplitude du son est suffisante (=/= bruit ambiant)
-    float RMS_signal = compute_RMS(data,NB_SAMPLES_10MS);
-    bool sound_state = update_sound_detection(RMS_signal);
-    if (!sound_state){
-        nb_samples = 0;
-        angle_source.angle_deg = 0.;
-        angle_source.sound_detected = false;
-        
-        //messagebus_topic_publish(&audio_direction_topic, &angle_source, sizeof(angle_source));
-        bool published = messagebus_topic_publish(&audio_direction_topic,
-                                              &angle_source,
-                                              sizeof(angle_source));
-        chprintf((BaseSequentialStream*)&SD3,
-             "AUDIO PUB: ok=%d sound=%d angle=%d RMS=%d\r\n",
-             published,
-             angle_source.sound_detected,
-             angle_source.angle_deg,
-             (int)RMS_signal);
 
-        return; 
+    float RMS_signal = compute_RMS(data, NB_SAMPLES_10MS);
+
+    if (RMS_signal < SOUND_TRESHOLD) {
+        nb_samples = 0;
+        angle_source.angle_deg = 0;
+        angle_source.sound_detected = false;
+        messagebus_topic_publish(&audio_direction_topic, &angle_source, sizeof(angle_source));
+        return;
     }
-    
+
     //loop to fill the buffers
 	for(uint16_t i = 0 ; i < num_samples ; i+=4){
 
@@ -130,16 +79,17 @@ void micro_data(int16_t *data, uint16_t num_samples){
 		*/
     if(nb_samples >= (2 * FFT_SIZE)){
 		
-        arm_cfft_f32(&arm_cfft_sR_f32_len1024, micRight_cmplx_input, 0, 1);
-        arm_cfft_f32(&arm_cfft_sR_f32_len1024, micLeft_cmplx_input, 0, 1);
-        arm_cfft_f32(&arm_cfft_sR_f32_len1024, micFront_cmplx_input, 0, 1);
-        arm_cfft_f32(&arm_cfft_sR_f32_len1024, micBack_cmplx_input, 0, 1);
+        arm_cfft_f32(&arm_cfft_sR_f32_len256, micRight_cmplx_input, 0, 1);
+        arm_cfft_f32(&arm_cfft_sR_f32_len256, micLeft_cmplx_input, 0, 1);
+        arm_cfft_f32(&arm_cfft_sR_f32_len256, micFront_cmplx_input, 0, 1);
+        arm_cfft_f32(&arm_cfft_sR_f32_len256, micBack_cmplx_input, 0, 1);
 	}
     
 
     if(nb_samples < (2 * FFT_SIZE)){
         return;
-    }  
+    }
+ 
 
     //Calcul de l'angle projeté sur les deux axes :
     angle_LR = estimate_projection_angle(micLeft_cmplx_input, micRight_cmplx_input, FFT_SIZE); //correspond à sin(theta)
@@ -149,20 +99,12 @@ void micro_data(int16_t *data, uint16_t num_samples){
     float angle_deg_360 = angle * 180.0f / PI; //angle en degré en -180 et 180
 
     //MAJ pour envoyer au topic
-    angle_source.angle_deg = angle_deg_360;
+    //last_valid_angle_deg = (int16_t)angle_deg_360;
+
+    angle_source.angle_deg = (int16_t)angle_deg_360;
     angle_source.sound_detected = true;
-    //messagebus_topic_publish(&audio_direction_topic, &angle_source, sizeof(angle_source));
-    bool published = messagebus_topic_publish(&audio_direction_topic,
-                                          &angle_source,
-                                          sizeof(angle_source));
-    chprintf((BaseSequentialStream*)&SD3,
-         "AUDIO PUB: ok=%d sound=%d angle=%d RMS=%d LR=%d FB=%d\r\n",
-         published,
-         angle_source.sound_detected,
-         angle_source.angle_deg,
-         (int)RMS_signal,
-         (int)(angle_LR * 1000),
-         (int)(angle_FB * 1000));
+    messagebus_topic_publish(&audio_direction_topic, &angle_source, sizeof(angle_source));
+    
 
     nb_samples = 0;
 
