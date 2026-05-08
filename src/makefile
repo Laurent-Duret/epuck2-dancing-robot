@@ -13,7 +13,7 @@ CSRC += ./main.c \
         ./micro_processing.c \
 		./detecteur.c \
 		./commande_moteur.c \
-		./Semaphore_and_mutex.c \
+		./mutex.c \
 		./fsm.c \
 		./topics.c \
 		./bus.c \

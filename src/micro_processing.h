@@ -3,7 +3,7 @@
 
 #define NB_SAMPLES_10MS 160
 
-#define SOUND_TRESHOLD 2000 // seuil détection du son (déterminé empiriquement, pas trop bas pour que ne pas qur robot)
+#define SOUND_TRESHOLD 1000 // seuil détection du son (déterminé empiriquement, pas trop bas pour que ne pas qur robot)
                             // détecte son propre bruit du roulement sur surface, pas trop haut pour bonne sensibilité
 
                                      //sans son valide avant de considérer le son perdu (donc 3*10 = 30 ms ici)

@@ -12,17 +12,18 @@
 #define ERROR_THRESHOLD_MM      5.0f
 #define KP                      40.0f
 #define KI                      0.1f
-//#define KD                      0.5f 
+#define KD                      2.0f 
 
 // Paramètres liés aux rotations et au suivi angulaire (régulateur PI également mais pour suivi fluide)
 // STEPS_PER_DEG convertit un angle demandé en nombre de pas moteur
 
 #define ROTATION_SPEED      800
 #define STEPS_PER_DEG       3.59f
-#define KP_ANGLE            40.0f
+#define KP_ANGLE            20.0f
 #define KI_ANGLE            0.1f
+#define KD_ANGLE            2.0f 
 #define ANGLE_DIFF_LIMIT    2.0f
-#define MAX_TURN_SPEED      500
+#define MAX_TURN_SPEED      800
 #define MAX_SUM_ANGLE_ERROR (MAX_TURN_SPEED / KI_ANGLE)
 
 

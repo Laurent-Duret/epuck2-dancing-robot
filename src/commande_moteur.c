@@ -45,7 +45,7 @@ static int16_t pi_distance_regulator(float distance_mm, float goal_mm) {
         sum_error = -MAX_SUM_ERROR;
     }
 
-    speed = KP * error + KI * sum_error; //+ KD * (old_error - error);
+    speed = KP * error + KI * sum_error + KD * (error - old_error);
     
     // saturation
     uint16_t limit_speed = 1000;
@@ -78,6 +78,7 @@ void distance_regulation(uint16_t dist_mm) {
 
 static int16_t pi_angle_regulator(float angle_error_deg){
     static float sum_error = 0.0f;
+    static float old_angle_error = 0.0f;
     float turn = 0.0f;
     
     if (fabsf(angle_error_deg) < ANGLE_DIFF_LIMIT) {
@@ -94,7 +95,7 @@ static int16_t pi_angle_regulator(float angle_error_deg){
         sum_error = -MAX_SUM_ANGLE_ERROR;
     }
 
-    turn = KP_ANGLE * angle_error_deg + KI_ANGLE * sum_error;
+    turn = KP_ANGLE * angle_error_deg + KI_ANGLE * sum_error + KD_ANGLE * (angle_error_deg - old_angle_error);
 
      // saturation
     if (turn > MAX_TURN_SPEED) {
@@ -102,6 +103,8 @@ static int16_t pi_angle_regulator(float angle_error_deg){
     } else if (turn < -MAX_TURN_SPEED) {
         turn = -MAX_TURN_SPEED;
     }
+
+    old_angle_error = angle_error_deg;
 
     return (int16_t)turn;
 }
