@@ -1,6 +1,5 @@
-#include <ch.h>
 #include <hal.h>
-#include "bus.h"
+#include "bus_and_mutex.h"
 
 messagebus_t bus;
 
@@ -8,6 +7,10 @@ messagebus_t bus;
 
 static MUTEX_DECL(bus_lock);
 static CONDVAR_DECL(bus_condvar);
+
+
+//mutex
+MUTEX_DECL(motors_mutex);
 
 // Initialise le message bus.
 

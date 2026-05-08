@@ -2,7 +2,7 @@
 #define COMMANDE_MOTEUR_H
 
 #include <stdbool.h>
-#include <stdlib.h>
+#include <stdint.h>
 
 // Paramètres du régulateur PI de distance.
 // Le robot cherche à maintenir GOAL_DISTANCE_MM face à l'obstacle/source sonore.

@@ -1,8 +1,4 @@
 #include <ch.h>
-#include <hal.h>
-#include <usbcfg.h>
-#include <stdbool.h>
-#include <chprintf.h>
 #include <audio/microphone.h>
 #include <arm_math.h>
 #include <arm_const_structs.h> //usefull for FFT

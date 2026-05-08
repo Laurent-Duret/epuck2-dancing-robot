@@ -1,6 +1,4 @@
 #include <ch.h>
-#include <hal.h>
-#include <chprintf.h>
 
 #include "detecteur.h"
 #include <sensors/VL53L0X/VL53L0X.h>

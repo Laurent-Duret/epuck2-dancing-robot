@@ -13,10 +13,9 @@ CSRC += ./main.c \
         ./micro_processing.c \
 		./detecteur.c \
 		./commande_moteur.c \
-		./mutex.c \
 		./fsm.c \
 		./topics.c \
-		./bus.c \
+		./bus_and_mutex.c \
 
 #Header folders to include
 INCDIR += 

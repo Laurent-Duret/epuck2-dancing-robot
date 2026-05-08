@@ -1,15 +1,10 @@
-#include <ch.h>
-#include <hal.h>
 #include <math.h>
-#include <chprintf.h>
 #include <motors.h>
+#include <stdlib.h>
+
 #include "leds.h"
-#include "detecteur.h"
 #include "commande_moteur.h"
-#include "mutex.h"
-#include "fsm.h"
-#include "bus.h"
-#include "topics.h"
+
 
 
 // Variables internes utilisées pour gérer la danse
@@ -26,7 +21,7 @@ static int32_t rotation_target_steps = 0;
 // Régulateur PI de distance.
 // L'erreur est positive si le robot est trop loin, négative s'il est trop proche.
 
-static int16_t pi_distance_regulator(float distance_mm, float goal_mm) {
+static int16_t pid_distance_regulator(float distance_mm, float goal_mm) {
     float error = distance_mm - goal_mm;
     static float old_error = 0.0f;
     float speed = 0.0f;
@@ -64,7 +59,7 @@ static int16_t pi_distance_regulator(float distance_mm, float goal_mm) {
 // Même vitesse sur les deux roues : le robot avance ou recule en ligne droite.
 
 void distance_regulation(uint16_t dist_mm) {
-    int16_t speed = pi_distance_regulator((float)dist_mm, GOAL_DISTANCE_MM);
+    int16_t speed = pid_distance_regulator((float)dist_mm, GOAL_DISTANCE_MM);
 
     left_motor_set_speed(speed);
     right_motor_set_speed(speed);
@@ -76,7 +71,7 @@ void distance_regulation(uint16_t dist_mm) {
 // Régulateur PI angulaire.
 // Calcule une vitesse différentielle pour corriger l'orientation du robot.
 
-static int16_t pi_angle_regulator(float angle_error_deg){
+static int16_t pid_angle_regulator(float angle_error_deg){
     static float sum_error = 0.0f;
     static float old_angle_error = 0.0f;
     float turn = 0.0f;
@@ -127,7 +122,7 @@ static int16_t clamp_motor_speed(int16_t speed) {
 // selon l'erreur angulaire estimée par les microphones.
 
 void rotation_and_tracking(int16_t base_speed, int16_t angle_error_deg) {
-    int16_t turn = pi_angle_regulator((float)angle_error_deg);
+    int16_t turn = pid_angle_regulator((float)angle_error_deg);
 
     int16_t left_speed  = clamp_motor_speed(base_speed - turn);
     int16_t right_speed = clamp_motor_speed(base_speed + turn);

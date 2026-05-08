@@ -1,15 +1,11 @@
 #include <ch.h>
-#include <hal.h>
 #include <motors.h>
 
 #include "fsm.h"
-#include "detecteur.h"
-#include "mutex.h"
 #include "topics.h"
-#include "bus.h"
+#include "bus_and_mutex.h"
 #include "commande_moteur.h"
-#include <chprintf.h>
-#include <usbcfg.h>
+
 
 
 

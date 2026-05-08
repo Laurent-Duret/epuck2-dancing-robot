@@ -1,37 +1,17 @@
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
 #include <ch.h>
 #include <hal.h>
 #include <memory_protection.h>
 #include <audio/microphone.h>
 #include <usbcfg.h>
-#include <chprintf.h>
 #include <motors.h>
-#include <arm_math.h>
 
 #include "main.h"
 
 #include "detecteur.h"
-#include "commande_moteur.h"
 #include "micro_processing.h"
-#include "mutex.h"
 #include "fsm.h"
 #include "topics.h"
-#include "bus.h"
-
-
-
-static void serial_start(void){
-    static SerialConfig ser_cfg = {
-        115200,
-        0,
-        0,
-        0,
-    };
-
-    sdStart(&SD3, &ser_cfg);
-}
+#include "bus_and_mutex.h"
 
 
 int main(void){
@@ -43,8 +23,6 @@ int main(void){
 
 
 
-    //starts the serial communication
-    serial_start();
     //starts the USB communication
     usb_start();
     
@@ -67,6 +45,7 @@ int main(void){
         chThdSleepMilliseconds(1000);
     }
 }
+
 
 #define STACK_CHK_GUARD 0xe2dee396
 uintptr_t __stack_chk_guard = STACK_CHK_GUARD;
