@@ -5,7 +5,7 @@
 #include "leds.h"
 #include "commande_moteur.h"
 
-/* Variables internes utilisées pour gérer la dance*/
+/* Variables internes utilisées pour gérer la danse*/
 static uint8_t dance_angle_index = 0;
 static bool dance_led_state = false;
 static bool rotation_started = false;
@@ -113,7 +113,7 @@ void rotation_and_tracking(int16_t base_speed, int16_t angle_error_deg) {
     right_motor_set_speed(right_speed);
 }
 
-/**************************** DANCE ******************************/
+/**************************** DANSE ******************************/
 
 static bool rotate_robot_step(int16_t angle_deg){
 
@@ -157,7 +157,7 @@ static bool rotate_robot_step(int16_t angle_deg){
     return false;
 }
 
-/* Selection du prochain angle à effectuer de la dance en cours */
+/* Selection du prochain angle à effectuer de la danse en cours */
 bool dance_step(void) {
 
     static const int16_t dance_angles[] = DANCE_ANGLES_SEQUENCE;
@@ -180,7 +180,7 @@ bool dance_step(void) {
     return false;           // danse encore en cours
 }
 
-/* Rénitialisation de la dance et arrêt des moteurs*/
+/* Rénitialisation de la danse et arrêt des moteurs*/
 void dance_reset(void) {
     dance_angle_index = 0;
     dance_led_state = false;

@@ -96,7 +96,7 @@ static THD_FUNCTION(FSMThd, arg) {
                     }
                 }
                 break;
-            /* État dance */
+            /* État danse */
             case STATE_DANCE:  
                 // Si le son disparaît, on interrompt la danse.
                 // Mais si le robot est encore trop proche, on retourne en régulation distance,
