@@ -18,7 +18,7 @@
 // STEPS_PER_DEG convertit un angle demandé en nombre de pas moteur
 
 #define ROTATION_SPEED      800
-#define STEPS_PER_DEG       3.59f
+#define STEPS_PER_DEG       3.59f // Déterminé par un calcul précis (voir rapport)
 #define KP_ANGLE            20.0f
 #define KI_ANGLE            0.1f
 #define KD_ANGLE            2.0f 
@@ -29,6 +29,10 @@
 
 #define DANCE_DISTANCE_MARGIN_MM    5  // Marge autour de la distance cible dans laquelle le robot peut danser.
                                        // GOAL_DISTANCE_MM + ou - DANCE_DISTANCE_MARGIN_MM.
+
+// Séquence de la danse (liste d'angles qu'on peut changer librement)
+#define DANCE_ANGLES_SEQUENCE {25, -50, 50, -50, 50, -50, 50, -25, -360}
+
 
 #define ARRAY_SIZE(arr) (sizeof(arr) / sizeof((arr)[0])) // Calcule le nombre d'éléments du tableau statique (suite d'angles).
                                                          // (donne une suite de mouvement de rotation bien précise)

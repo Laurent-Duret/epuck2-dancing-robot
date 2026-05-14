@@ -202,7 +202,7 @@ static bool rotate_robot_step(int16_t angle_deg){
 // c'est-à-dire quand un cycle complet de danse est terminé.
 
 bool dance_step(void) {
-    static const int16_t dance_angles[] = {25, -50, 50, -50, 50, -50, 50, -25, 0, -360};
+    static const int16_t dance_angles[] = DANCE_ANGLES_SEQUENCE;
 
 
     bool rotation_done = rotate_robot_step(dance_angles[dance_angle_index]);

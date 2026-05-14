@@ -25,13 +25,12 @@ static THD_FUNCTION(DetecteurThd, arg) {
         // Lecture de la distance en mm via le capteur TOF
         dist = VL53L0X_get_dist_mm();
 
-        distance_msg_t msg;
-        msg.dist_mm = dist;
+        uint16_t dist_mm = dist;
 
         //Publication de la distance sur le topic "/distance".
         //Permet aux autres threads (FSM) d'accéder à cette information.
 
-        messagebus_topic_publish(&distance_topic, &msg, sizeof(msg));
+        messagebus_topic_publish(&distance_topic, &dist_mm, sizeof(dist_mm));
 
         // LED allumée si un objet est détecté à proximité (front_led)
         if ((dist > 0) && (dist < DIST_THRESHOLD_MM)) {

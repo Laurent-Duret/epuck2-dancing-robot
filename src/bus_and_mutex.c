@@ -9,9 +9,6 @@ static MUTEX_DECL(bus_lock);
 static CONDVAR_DECL(bus_condvar);
 
 
-//mutex
-MUTEX_DECL(motors_mutex);
-
 // Initialise le message bus.
 
 void bus_init(void) {

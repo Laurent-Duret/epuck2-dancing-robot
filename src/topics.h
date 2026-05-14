@@ -16,12 +16,6 @@ typedef struct {
 } audio_direction_msg_t;
 
 
-// Message publié par le capteur de distance.
-// dist_mm correspond à la distance mesurée en millimètres.
-
-typedef struct {
-    uint16_t dist_mm;
-} distance_msg_t;
 
 // Topics globaux du message bus.
 extern messagebus_topic_t audio_direction_topic;

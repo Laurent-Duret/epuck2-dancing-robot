@@ -40,9 +40,7 @@ static THD_FUNCTION(FSMThd, arg) {
         .angle_deg = 0,
     };
 
-    distance_msg_t distance_msg = {
-        .dist_mm = 0,
-    };
+    uint16_t dist = 0;
 
     while (true) {
         time = chVTGetSystemTime();
@@ -52,13 +50,11 @@ static THD_FUNCTION(FSMThd, arg) {
         }
 
         if (distance_topic != NULL) {
-            messagebus_topic_read(distance_topic, &distance_msg, sizeof(distance_msg));
+            messagebus_topic_read(distance_topic, &dist, sizeof(dist));
             
         }
 
-        uint16_t dist = distance_msg.dist_mm;
 
-        
         //TEMPORAIRE 
         //Pour l'instant, on simule "son détecté" depuis terminal
         // Mais plus tard, ça viendra du thread audio.
@@ -79,13 +75,9 @@ static THD_FUNCTION(FSMThd, arg) {
         switch (current_state) {
 
             case STATE_SLEEP:    // État repos : moteurs arrêtés en attendant un son ou un obstacle proche.
-                chMtxLock(&motors_mutex);
                 left_motor_set_speed(0);
                 right_motor_set_speed(0);
-                chMtxUnlock(&motors_mutex);
-
-
-
+                
                 if (dist > 0 && dist < REGULATOR_ACTIVATION_DISTANCE_MM) {
                     current_state = STATE_DISTANCE_REGULATION;
                 } else if (sound_detected) {
@@ -105,10 +97,7 @@ static THD_FUNCTION(FSMThd, arg) {
                     break;
                 }
 
-                chMtxLock(&motors_mutex);
                 rotation_and_tracking(BASE_SPEED, angle_deg);
-                chMtxUnlock(&motors_mutex);
-
                 break;
 
             case STATE_DISTANCE_REGULATION: // Régulation de distance.
@@ -120,9 +109,7 @@ static THD_FUNCTION(FSMThd, arg) {
                 }
                 
                 if (dist > 0 && dist < REGULATOR_ACTIVATION_DISTANCE_MM) {
-                    chMtxLock(&motors_mutex);
                     distance_regulation(dist);
-                    chMtxUnlock(&motors_mutex);
                 } else {
                     if (sound_detected) {
                         current_state = STATE_TRACK_SOURCE;
@@ -138,9 +125,7 @@ static THD_FUNCTION(FSMThd, arg) {
                 // Mais si le robot est encore trop proche, on retourne en régulation distance,
                 // pas directement en sleep.
                 if (!sound_detected) {
-                    chMtxLock(&motors_mutex);
                     dance_reset();
-                    chMtxUnlock(&motors_mutex);
                     
                     if (dist > 0 && dist < REGULATOR_ACTIVATION_DISTANCE_MM) {
                         current_state = STATE_DISTANCE_REGULATION;
@@ -152,12 +137,10 @@ static THD_FUNCTION(FSMThd, arg) {
                 }
 
                 
-                chMtxLock(&motors_mutex);
                 // À chaque cycle FSM, dance_step() fait progresser la rotation actuellement en cours dans la chorégraphie.
                 // Elle retourne true uniquement quand toute la liste d'angles
                 // a été exécutée une fois.
                 bool dance_finished = dance_step();
-                chMtxUnlock(&motors_mutex);
                 
                 // Lorsque la séquence complète est terminée, la FSM décide
                 // si le robot recommence à danser ou revient vers un autre état.

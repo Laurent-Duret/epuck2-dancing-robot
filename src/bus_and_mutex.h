@@ -10,8 +10,7 @@
 
 extern messagebus_t bus;
 
-// Déclaration globale du mutex des moteurs
-extern mutex_t motors_mutex;
+
 
 /*********FUNCTIONS DECLARATION*********/
 void bus_init(void);
