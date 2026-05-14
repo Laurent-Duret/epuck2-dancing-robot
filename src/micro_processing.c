@@ -1,18 +1,16 @@
 #include <ch.h>
 #include <audio/microphone.h>
 #include <arm_math.h>
-#include <arm_const_structs.h> //usefull for FFT
+#include <arm_const_structs.h> 
 
 #include "micro_processing.h"
 #include "topics.h"
 
-//tout les buffers pour stocker les données des micros
+//Buffers pour stocker les données des micros
 static float micLeft_cmplx_input[2 * FFT_SIZE];
 static float micRight_cmplx_input[2 * FFT_SIZE];
 static float micFront_cmplx_input[2 * FFT_SIZE];
 static float micBack_cmplx_input[2 * FFT_SIZE];
-
-
 
 
 static uint16_t nb_samples = 0;
@@ -21,7 +19,6 @@ void micro_data(int16_t *data, uint16_t num_samples){
 
 	/*
 	*   Fonction de callback appelée toutes les 10ms. Donne un buffer de 160 donnés * 4 micros
-	*	
 	*	tout les 256 données par buffer, effectue le calcul de la position d'une source sonore à partir de la phase
 	*/
 
@@ -46,10 +43,9 @@ void micro_data(int16_t *data, uint16_t num_samples){
         return;
     }
 
-    //loop to fill the buffers
+    //boucle pour remplir les buffers
 	for(uint16_t i = 0 ; i < num_samples ; i+=4){
 
-		//construct an array of complex numbers. Put 0 to the imaginary part
 		micRight_cmplx_input[nb_samples] = (float)data[i + MIC_RIGHT];
 		micLeft_cmplx_input[nb_samples] = (float)data[i + MIC_LEFT];
 		micBack_cmplx_input[nb_samples] = (float)data[i + MIC_BACK];
@@ -64,15 +60,13 @@ void micro_data(int16_t *data, uint16_t num_samples){
 
 		nb_samples++;
 
-		//stop when buffer is full
+		//stop quand le buffer est plein
 		if(nb_samples >= (2 * FFT_SIZE)){
 			break;
 		}
 	}
 
-        /*	
-		*	FFT - SRP-PHAT processing	
-		*/
+    /* Transformées de Fourrier des signaux */  
     if(nb_samples >= (2 * FFT_SIZE)){
 		
         arm_cfft_f32(&arm_cfft_sR_f32_len256, micRight_cmplx_input, 0, 1);
@@ -81,29 +75,23 @@ void micro_data(int16_t *data, uint16_t num_samples){
         arm_cfft_f32(&arm_cfft_sR_f32_len256, micBack_cmplx_input, 0, 1);
 	}
     
-
     if(nb_samples < (2 * FFT_SIZE)){
         return;
     }
  
-
     //Calcul de l'angle projeté sur les deux axes :
     angle_LR = estimate_projection_angle(micLeft_cmplx_input, micRight_cmplx_input, FFT_SIZE); //correspond à sin(theta)
     angle_FB = estimate_projection_angle(micFront_cmplx_input, micBack_cmplx_input, FFT_SIZE); //correspond à cos(theta)
 
-    angle = atan2f(angle_LR, angle_FB); //angle en radian entre -pi et pi
-    float angle_deg_360 = angle * 180.0f / PI; //angle en degré en -180 et 180
+    angle = atan2f(angle_LR, angle_FB);         //angle en radian entre -pi et pi
+    float angle_deg_360 = angle * 180.0f / PI;  //angle en degré en -180 et 180
 
-    //MAJ pour envoyer au topic
-    //last_valid_angle_deg = (int16_t)angle_deg_360;
-
+    //Publication sur le topic audio
     angle_source.angle_deg = (int16_t)angle_deg_360;
     angle_source.sound_detected = true;
     messagebus_topic_publish(&audio_direction_topic, &angle_source, sizeof(angle_source));
-    
 
     nb_samples = 0;
-
 }
 
 
@@ -132,16 +120,13 @@ float estimate_projection_angle(float *sig_FFT_a, float *sig_FFT_b, uint16_t nb_
 
         //calcul de la phase :
         float phase = atan2f(sig_im, sig_re);
-
-        //conversion en sin(theta)
-        float freq_k = (float)k * FREQ_MAX /nb_sample;
         
+        float freq_k = (float)k * FREQ_MAX /nb_sample;        
         float sin_theta_k = phase * VITESSE_SON_AIR / (2.0f * PI * freq_k * DISTANCE_MIC_LR_FB);
-        sin_theta_k = fmaxf(-1.0f, fminf(1.0f, sin_theta_k)); // vérifier que le calcul est valide (clamp)
+        sin_theta_k = fmaxf(-1.0f, fminf(1.0f, sin_theta_k)); //vérifie que le calcul est valide
 
-        // Filtre : 
-        sum_sin += sin_theta_k; //sinus pondéré
-        sum_weight += 1.0f; //somme des poids
+        sum_sin += sin_theta_k; 
+        sum_weight += 1.0f;     
         
     }
 

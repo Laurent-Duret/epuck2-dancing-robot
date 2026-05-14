@@ -6,13 +6,10 @@
 #include "bus_and_mutex.h"
 #include "commande_moteur.h"
 
-
-
-
 static robot_state current_state = STATE_SLEEP;
 
 
-#define BASE_SPEED              900   // Vitesse de base utilisée lorsque le robot avance vers la source sonore.
+#define BASE_SPEED  900  // Vitesse de base utilisée lorsque le robot avance vers la source sonore.
 
 static THD_WORKING_AREA(waFSMThd, 256);
 // Thread principal de comportement du robot.
@@ -162,19 +159,14 @@ static THD_FUNCTION(FSMThd, arg) {
                 current_state = STATE_SLEEP;
                 break;
         }
-        //important ici de faire un sleep_windowed parce que FSM doit être périodique
-        //on veut une période stable
-        //La période de la FSM a été fixée à 100 ms, soit une fréquence d’exécution de 10 Hz. 
-        //Cette valeur est un bon compromis entre réactivité et stabilité du comportement (tatonnement) 
-        //Avec une période de 200 ms, le robot réagit trop lentement aux changements de distance ou de direction sonore
-        //ce qui rend le suivi moins précis. À l’inverse, avec une période de 50 ms, les commandes moteurs 
-        //sont mises à jour trop fréquemment par rapport à la dynamique mécanique du robot et au temps de réponse des capteurs
-        //ce qui rend le comportement plus brusque et moins stable. Cette fréquence est donc aussi celle des deux régulateurs PI
-        //son choix importe également (freq d'échantillonnage change efficacité du régulateur)
+
+        /*
+        * Sleep périodique pour garantir une FSM stable à 10 Hz,
+        * compromis entre réactivité, stabilité et efficacité des régulateurs PI.
+        */ 
         chThdSleepUntilWindowed(time, time + MS2ST(100));
     }
 }
-
 
 // Lance la thread de la machine à états.
 void fsm_start(void) {
