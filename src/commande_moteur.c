@@ -5,11 +5,7 @@
 #include "leds.h"
 #include "commande_moteur.h"
 
-
-
-// Variables internes utilisées pour gérer la danse
-// Elles gardent l'état courant de la chorégraphie entre deux appels de dance_step().
-
+/* Variables internes utilisées pour gérer la dance*/
 static uint8_t dance_angle_index = 0;
 static bool dance_led_state = false;
 static bool rotation_started = false;
@@ -17,9 +13,7 @@ static int32_t rotation_left_start = 0;
 static int32_t rotation_right_start = 0;
 static int32_t rotation_target_steps = 0;
 
-
-// Régulateur PI de distance.
-// L'erreur est positive si le robot est trop loin, négative s'il est trop proche.
+/**************************** RÉGULATION DISTANCE ******************************/
 
 static int16_t pid_distance_regulator(float distance_mm, float goal_mm) {
     float error = distance_mm - goal_mm;
@@ -33,7 +27,7 @@ static int16_t pid_distance_regulator(float distance_mm, float goal_mm) {
 
     sum_error += error;
 
-    // anti-windup
+    //anti-windup
     if (sum_error > MAX_SUM_ERROR) {
         sum_error = MAX_SUM_ERROR;
     } else if (sum_error < -MAX_SUM_ERROR) {
@@ -42,7 +36,7 @@ static int16_t pid_distance_regulator(float distance_mm, float goal_mm) {
 
     speed = KP * error + KI * sum_error + KD * (error - old_error);
     
-    // saturation
+    //saturation
     uint16_t limit_speed = 1000;
     if (speed > limit_speed) {
         speed = limit_speed;
@@ -51,13 +45,10 @@ static int16_t pid_distance_regulator(float distance_mm, float goal_mm) {
     }
 
     old_error = error;
-
     return (int16_t)speed;
 }
 
-// Applique la régulation de distance aux deux moteurs.
-// Même vitesse sur les deux roues : le robot avance ou recule en ligne droite.
-
+/* Applique la régulation de distance aux deux moteurs*/
 void distance_regulation(uint16_t dist_mm) {
     int16_t speed = pid_distance_regulator((float)dist_mm, GOAL_DISTANCE_MM);
 
@@ -65,11 +56,7 @@ void distance_regulation(uint16_t dist_mm) {
     right_motor_set_speed(speed);
 }
 
-
-
-
-// Régulateur PI angulaire.
-// Calcule une vitesse différentielle pour corriger l'orientation du robot.
+/**************************** RÉGULATION TRACKING******************************/
 
 static int16_t pid_angle_regulator(float angle_error_deg){
     static float sum_error = 0.0f;
@@ -105,8 +92,7 @@ static int16_t pid_angle_regulator(float angle_error_deg){
 }
 
 
-// Limite une consigne moteur dans les bornes autorisées.
-
+/* Limitation de la consigne moteur */
 static int16_t clamp_motor_speed(int16_t speed) {
     if (speed > MOTOR_SPEED_LIMIT) {
         return MOTOR_SPEED_LIMIT;
@@ -116,11 +102,7 @@ static int16_t clamp_motor_speed(int16_t speed) {
     return speed;
 }
 
-
-// Suivi de source sonore.
-// Le robot avance avec une vitesse de base et corrige sa trajectoire
-// selon l'erreur angulaire estimée par les microphones.
-
+/* fonction principale de tracking*/
 void rotation_and_tracking(int16_t base_speed, int16_t angle_error_deg) {
     int16_t turn = pid_angle_regulator((float)angle_error_deg);
 
@@ -131,24 +113,7 @@ void rotation_and_tracking(int16_t base_speed, int16_t angle_error_deg) {
     right_motor_set_speed(right_speed);
 }
 
-
-
-
-
-/******************* PARTIE CONCERNANT L'ETAT "DANSER"***********************/
-
-
-
-
-
-// Effectue progressivement UNE rotation vers un angle donné.
-// Cette fonction ne bloque pas : elle ne fait pas toute la rotation d'un coup.
-// Elle est appelée périodiquement par la FSM.
-// Au premier appel pour un angle donné, elle mémorise la position de départ
-// des moteurs, calcule le nombre de steps à parcourir et lance les moteurs.
-// Aux appels suivants, elle regarde si les moteurs ont parcouru assez de steps.
-// Quand l'angle demandé est atteint, elle arrête les moteurs et retourne true.
-// Donc : true = cet angle est terminé, false = cet angle est encore en cours.
+/**************************** DANCE ******************************/
 
 static bool rotate_robot_step(int16_t angle_deg){
 
@@ -161,9 +126,10 @@ static bool rotate_robot_step(int16_t angle_deg){
         rotation_right_start = right_motor_get_pos();
 
         rotation_target_steps = (int32_t)(fabsf((float)angle_deg) * STEPS_PER_DEG);
-        // Convention choisie :
-        // angle positif -> rotation à gauche
-        // angle négatif -> rotation à droite
+        /* Convention choisie :
+        * angle positif -> rotation à gauche
+        * angle négatif -> rotation à droite
+        */ 
 
         if (angle_deg > 0) {
             left_motor_set_speed(-ROTATION_SPEED);
@@ -191,20 +157,10 @@ static bool rotate_robot_step(int16_t angle_deg){
     return false;
 }
 
-
-
-// Effectue progressivement UNE étape de la chorégraphie.
-// La chorégraphie est une liste d'angles à faire dans l'ordre.
-// À chaque appel, la fonction avance l'angle courant (via rotate_robot_step),
-// puis elle rend immédiatement la main à la FSM (non bloquant)
-// Quand cet angle est terminé, elle passe à l'angle suivant de la liste.
-// Elle retourne true seulement quand TOUS les angles de la liste ont été faits,
-// c'est-à-dire quand un cycle complet de danse est terminé.
-
+/* Selection du prochain angle à effectuer de la dance en cours */
 bool dance_step(void) {
+
     static const int16_t dance_angles[] = DANCE_ANGLES_SEQUENCE;
-
-
     bool rotation_done = rotate_robot_step(dance_angles[dance_angle_index]);
     
     // Clignotement de la body LED pendant la danse.
@@ -223,11 +179,8 @@ bool dance_step(void) {
 
     return false;           // danse encore en cours
 }
-   
 
-// Réinitialise complètement l'état interne de la danse.
-// Utilisé si la danse est interrompue ou lorsqu'on veut repartir du début.
-
+/* Rénitialisation de la dance et arrêt des moteurs*/
 void dance_reset(void) {
     dance_angle_index = 0;
     dance_led_state = false;
@@ -240,10 +193,6 @@ void dance_reset(void) {
     set_body_led(0);
 }
 
-
-
-// Vérifie si la distance est dans la fenêtre autorisant la danse.
-
 bool distance_is_in_dance_window(uint16_t dist_mm) {
     if (dist_mm == 0) {
         return false;
@@ -252,25 +201,3 @@ bool distance_is_in_dance_window(uint16_t dist_mm) {
     return ((dist_mm > (GOAL_DISTANCE_MM - DANCE_DISTANCE_MARGIN_MM)) &&
            (dist_mm < (GOAL_DISTANCE_MM + DANCE_DISTANCE_MARGIN_MM)));
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

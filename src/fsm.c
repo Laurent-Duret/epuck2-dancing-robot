@@ -6,62 +6,45 @@
 #include "bus_and_mutex.h"
 #include "commande_moteur.h"
 
+#define BASE_SPEED  900
+
 static robot_state current_state = STATE_SLEEP;
 
-
-#define BASE_SPEED  900  // Vitesse de base utilisée lorsque le robot avance vers la source sonore.
-
 static THD_WORKING_AREA(waFSMThd, 256);
-// Thread principal de comportement du robot.
-// La FSM lit les données publiées sur le message bus :
-// direction sonore - distance obstacle/source
-// Elle choisit ensuite l'état du robot :
-// sleep, suivi de source, régulation distance ou danse.
 
+/************** DÉCLARATION THREAD FSM **************/
 static THD_FUNCTION(FSMThd, arg) {
     (void)arg;
     chRegSetThreadName("FSM");
-    
-    // Les topics sont recherchés une seule fois, puis réutilisés.
-    // Tant que les topics ne sont pas disponibles, la FSM continue de s'exécuter
-    // avec les valeurs par défaut (dist = 0, sound_detected = false),
-    // ce qui maintient le robot en état STATE_SLEEP de manière sûre.
+
     systime_t time;
 
+    /**** Rénitialisation des paramètres ****/
     messagebus_topic_t *audio_topic = NULL;
     messagebus_topic_t *distance_topic = NULL;
-    
-
     audio_direction_msg_t audio_msg = {
         .sound_detected = false,
         .angle_deg = 0,
     };
-
     uint16_t dist = 0;
 
     while (true) {
         time = chVTGetSystemTime();
 
         if (distance_topic == NULL) {
-             distance_topic = messagebus_find_topic(&bus, "/distance");
+            distance_topic = messagebus_find_topic(&bus, "/distance");
         }
 
         if (distance_topic != NULL) {
-            messagebus_topic_read(distance_topic, &dist, sizeof(dist));
-            
+            messagebus_topic_read(distance_topic, &dist, sizeof(dist));            
         }
 
-
-        //TEMPORAIRE 
-        //Pour l'instant, on simule "son détecté" depuis terminal
-        // Mais plus tard, ça viendra du thread audio.
         if (audio_topic == NULL) {
             audio_topic = messagebus_find_topic(&bus, "/audio_direction");  
         }
 
         if (audio_topic != NULL) {
-            messagebus_topic_read(audio_topic, &audio_msg, sizeof(audio_msg));    
-        
+            messagebus_topic_read(audio_topic, &audio_msg, sizeof(audio_msg));            
         }
        
 
@@ -70,8 +53,8 @@ static THD_FUNCTION(FSMThd, arg) {
         
 
         switch (current_state) {
-
-            case STATE_SLEEP:    // État repos : moteurs arrêtés en attendant un son ou un obstacle proche.
+            /* État repos : moteurs arrêtés en attendant un son ou un obstacle proche */
+            case STATE_SLEEP:    
                 left_motor_set_speed(0);
                 right_motor_set_speed(0);
                 
@@ -81,9 +64,9 @@ static THD_FUNCTION(FSMThd, arg) {
                     current_state = STATE_TRACK_SOURCE;
                 }
                 break;
-
-            case STATE_TRACK_SOURCE: //Suivi de source sonore. La distance est prioritaire : 
-                                     //si le robot devient trop proche de la source sonore on passe en régulation (distance)
+            /* État tracking : Suivi de source sonore*/
+            case STATE_TRACK_SOURCE: 
+                /*La distance est prioritaire*/
                 if (dist > 0 && dist < REGULATOR_ACTIVATION_DISTANCE_MM) {
                     current_state = STATE_DISTANCE_REGULATION;
                     break;
@@ -96,10 +79,8 @@ static THD_FUNCTION(FSMThd, arg) {
 
                 rotation_and_tracking(BASE_SPEED, angle_deg);
                 break;
-
-            case STATE_DISTANCE_REGULATION: // Régulation de distance.
-                                            // Si le robot est à la bonne distance (intervalle autour de distance de sécurité 
-                                            //souhaitée) et que le son est encore présent, il peut passer en état danse.
+            /* État régulation de distance */
+            case STATE_DISTANCE_REGULATION: 
                 if (sound_detected && distance_is_in_dance_window(dist)) {
                     current_state = STATE_DANCE;
                     break;
@@ -115,12 +96,10 @@ static THD_FUNCTION(FSMThd, arg) {
                     }
                 }
                 break;
-
-            case STATE_DANCE:
-                
+            /* État dance */
+            case STATE_DANCE:  
                 // Si le son disparaît, on interrompt la danse.
                 // Mais si le robot est encore trop proche, on retourne en régulation distance,
-                // pas directement en sleep.
                 if (!sound_detected) {
                     dance_reset();
                     
@@ -132,15 +111,14 @@ static THD_FUNCTION(FSMThd, arg) {
                     
                     break;
                 }
-
-                
-                // À chaque cycle FSM, dance_step() fait progresser la rotation actuellement en cours dans la chorégraphie.
-                // Elle retourne true uniquement quand toute la liste d'angles
-                // a été exécutée une fois.
+               
                 bool dance_finished = dance_step();
                 
-                // Lorsque la séquence complète est terminée, la FSM décide
-                // si le robot recommence à danser ou revient vers un autre état.
+                /* 
+                * Lorsque la séquence complète est terminée, la FSM décide
+                * si le robot recommence à danser ou revient vers un autre état.
+                */
+
                 if (dance_finished) {
                     if (sound_detected && distance_is_in_dance_window(dist)) {
                         current_state = STATE_DANCE;
@@ -160,15 +138,12 @@ static THD_FUNCTION(FSMThd, arg) {
                 break;
         }
 
-        /*
-        * Sleep périodique pour garantir une FSM stable à 10 Hz,
-        * compromis entre réactivité, stabilité et efficacité des régulateurs PI.
-        */ 
+        /*Sleep périodique pour garantir une FSM stable à 10 Hz*/
         chThdSleepUntilWindowed(time, time + MS2ST(100));
     }
 }
 
-// Lance la thread de la machine à états.
+/*Lancement thread FSM*/
 void fsm_start(void) {
     chThdCreateStatic(waFSMThd, sizeof(waFSMThd), NORMALPRIO, FSMThd, NULL);
 }

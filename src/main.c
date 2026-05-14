@@ -6,47 +6,38 @@
 #include <motors.h>
 
 #include "main.h"
-
 #include "detecteur.h"
 #include "micro_processing.h"
 #include "fsm.h"
 #include "topics.h"
 #include "bus_and_mutex.h"
 
-
 int main(void){
     
-    //Initialisation bas niveau de ChibiOS et du hardware.
+    /*Initialisation de ChibiOS et du hardware*/
     halInit();
     chSysInit();
     mpu_init();
 
-
-
-    //starts the USB communication
+    /*Initialisation périphériques*/
     usb_start();
-    
-    //inits the motors
     motors_init(); 
-    //Initialisation du message bus et des topics utilisés pour échanger
-    //les données entre threads
+    mic_start(&micro_data);
+
+    /*Initialisation topic et bus*/
     bus_init();
     topics_init();  
 
-    //starts all mics, micro_data is the callback function when 10ms of data is captured.
-    mic_start(&micro_data);
-
-    //Démarrage des threads principaux
+    /*Démarrage des threads*/
     detecteur_start();
     fsm_start();
 
-    while(true){
-    
+    while(true){    
         chThdSleepMilliseconds(1000);
     }
 }
 
-
+/*Protection de la pile - anti corruption*/
 #define STACK_CHK_GUARD 0xe2dee396
 uintptr_t __stack_chk_guard = STACK_CHK_GUARD;
 

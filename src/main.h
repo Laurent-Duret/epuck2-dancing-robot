@@ -8,7 +8,6 @@ extern "C" {
 /* The following includes and declarations are necessary as this main overrides the main of the library,
  and some files in the library require these includes/declarations to be in the main.h. */
 
-
 #include <msgbus/messagebus.h>
 #include <parameter/parameter.h>
 
@@ -17,8 +16,8 @@ extern parameter_namespace_t parameter_root;
 
 #ifdef __cplusplus
 }
-#endif
+#endif /* __cplusplus */
 
-#endif
+#endif /* MAIN_H */
 
 

@@ -16,7 +16,7 @@ extern messagebus_topic_t audio_direction_topic;
 extern messagebus_topic_t distance_topic;
 void topics_init(void);
 
-#endif
+#endif /* TOPICS_H */
 
 
 

@@ -17,7 +17,6 @@ static CONDVAR_DECL(distance_topic_condvar);
 static audio_direction_msg_t audio_direction_buffer;
 static uint16_t distance_buffer;
 
-
 /****Initialisation des topics et publication sur le message bus****/
 void topics_init(void) {
 
