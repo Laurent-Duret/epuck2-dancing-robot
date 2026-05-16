@@ -10,6 +10,7 @@ extern "C" {
 
 #include <msgbus/messagebus.h>
 #include <parameter/parameter.h>
+#include <camera/dcmi_camera.h>
 
 extern messagebus_t bus;
 extern parameter_namespace_t parameter_root;

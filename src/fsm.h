@@ -1,7 +1,7 @@
 #ifndef FSM_H
 #define FSM_H
 
-#define REGULATOR_ACTIVATION_DISTANCE_MM 150.0
+#define REGULATOR_ACTIVATION_DISTANCE_MM 100.0
 
 /* États FSM */
 typedef enum {

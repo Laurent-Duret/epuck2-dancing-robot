@@ -7,7 +7,7 @@
 
 static uint16_t dist = 0;
 
-static THD_WORKING_AREA(waDetecteurThd, 256);
+static THD_WORKING_AREA(waDetecteurThd, 128);
 
 /* Lecture de distance */
 static THD_FUNCTION(DetecteurThd, arg) {
